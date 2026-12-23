@@ -14,3 +14,5 @@ Images are stored without quality loss. Serve the folder from a web server; it d
 - Win screen: music starts at once, NEW BEST in cyan.
 - How to play: Survive and Know the unthings sections; new About text; Misha's power in Manage unthings.
 - Faster loading: the single 16.7 MB file is split; about 7 MB is needed before the menu opens.
+- Phone controls: landscape only (asks to turn the phone), joystick bottom left, E / speed / stealth / jump bottom right, swipe anywhere else to look, flashlight next to the battery, pause top left.
+- Achievement popup is cyan. Laptops with a touch screen keep mouse controls.

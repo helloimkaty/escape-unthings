@@ -101,16 +101,23 @@
   #hint.fade { opacity:0; }
   #touch { position:absolute; inset:0; z-index:5; pointer-events:none; touch-action:none; }
   #touchZone { position:absolute; inset:0; pointer-events:auto; touch-action:none; }
-  #joyBase { display:none; position:absolute; width:140px; height:140px; border-radius:50%; background:rgba(255,255,255,.10); border:2px solid rgba(255,255,255,.35); pointer-events:none; }
-  #joyKnob { position:absolute; left:45px; top:45px; width:50px; height:50px; border-radius:50%; background:rgba(255,255,255,.45); }
-  .tbtn { position:absolute; width:78px; height:78px; border-radius:50%; background:rgba(0,0,0,.45); border:2px solid rgba(255,255,255,.55); color:#fff; font:800 20px var(--ui); display:flex; align-items:center; justify-content:center; pointer-events:auto; user-select:none; -webkit-user-select:none; touch-action:none; }
-  .tbtn.down { background:rgba(182,255,59,.55); }
-  #btnJump { right:max(22px, env(safe-area-inset-right)); bottom:max(26px, env(safe-area-inset-bottom)); }
-  #btnUse { right:max(112px, calc(env(safe-area-inset-right) + 90px)); bottom:max(80px, calc(env(safe-area-inset-bottom) + 70px)); opacity:.45; }
-  #btnPotion { right:max(22px, env(safe-area-inset-right)); bottom:max(196px, calc(env(safe-area-inset-bottom) + 186px)); width:60px; height:60px; background:rgba(255,43,214,.35); border-color:#ff5df0; }
-  #btnSpeed { right:max(22px, env(safe-area-inset-right)); bottom:max(266px, calc(env(safe-area-inset-bottom) + 256px)); width:60px; height:60px; background:rgba(24,232,255,.3); border-color:#6cf3ff; }
-  #btnFlash { right:max(22px, env(safe-area-inset-right)); bottom:max(120px, calc(env(safe-area-inset-bottom) + 110px)); width:60px; height:60px; opacity:.8; }
-  #btnUse.ready { opacity:1; background:rgba(182,255,59,.35); }
+  /* phone controls: joystick bottom left; column bottom right = E (lit only when something is in reach), speed, stealth, jump */
+  #joyBase { --j:clamp(104px,31vh,132px); position:absolute; left:max(6vw,28px); bottom:max(11vh,26px); width:var(--j); height:var(--j); border-radius:50%; background:rgba(12,15,24,.55); border:2px solid rgba(255,255,255,.22); pointer-events:none; opacity:.8; }
+  #joyBase.on { opacity:1; border-color:rgba(255,255,255,.5); }
+  #joyKnob { position:absolute; left:50%; top:50%; width:36%; height:36%; margin:-18% 0 0 -18%; border-radius:50%; background:#d9d9d9; }
+  .tbtn { width:48px; height:48px; box-sizing:border-box; border-radius:50%; background:rgba(12,15,24,.6); border:2px solid rgba(255,255,255,.35); color:#fff; font:700 20px var(--txt); display:flex; align-items:center; justify-content:center; pointer-events:auto; user-select:none; -webkit-user-select:none; touch-action:none; }
+  .tbtn svg { pointer-events:none; }
+  .tbtn.down { background:rgba(255,255,255,.32); }
+  .tbtn.off { opacity:.4; }
+  #tcol { position:absolute; right:max(3vw,18px); bottom:max(6vh,16px); display:flex; flex-direction:column; align-items:center; gap:8px; }
+  #btnJump { width:64px; height:64px; margin-top:4px; }
+  #btnSpeed { color:#5ADFFF; border-color:rgba(90,223,255,.7); } #btnPotion { color:#E84BD8; border-color:rgba(232,75,216,.7); }
+  #btnUse { opacity:.35; } #btnUse.ready { opacity:1; background:#18e8ff; border-color:#18e8ff; color:#04141a; }
+  #btnFlash { position:absolute; right:130px; top:6px; width:44px; height:44px; } #btnPause { position:absolute; left:14px; top:6px; width:44px; height:44px; }
+  @media (max-height:350px) { .tbtn { width:42px; height:42px; } #btnJump { width:54px; height:54px; margin-top:0; } #tcol { gap:6px; bottom:12px; } }
+  body.touch #pages { left:70px; } body.touch #hpwrap, body.touch #pauseKeys, body.touch .noTouch, body:not(.touch) .onlyTouch { display:none; }
+  #rotate { position:fixed; inset:0; z-index:60; background:#07090f; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center; } #rotate b { font:400 38px var(--ui); letter-spacing:.06em; } #rotate p { margin:0; font:500 15px var(--txt); color:#c9d0e4; }
+  #rotate svg { animation:turn 2.4s ease-in-out infinite; } @keyframes turn { 0%,25% { transform:rotate(0); } 60%,100% { transform:rotate(90deg); } }
   body.touch #hint { bottom:auto; top:46px; font-size:12px; }
   body.touch #prompt { top:40%; }
   #prompt { position:absolute; top:58%; left:50%; transform:translateX(-50%); font:700 15px var(--txt); color:#fff; background:rgba(0,0,0,.6); padding:7px 14px; border-radius:8px; letter-spacing:.04em; pointer-events:none; }
@@ -139,11 +146,12 @@
 
 
   #achToast { position:fixed; top:64px; left:50%; transform:translate(-50%,-30px); opacity:0; pointer-events:none; z-index:30; display:flex; gap:12px; align-items:center;
-    padding:10px 18px 10px 12px; background:rgba(8,11,20,.92); border:2px solid var(--acid); border-radius:12px; box-shadow:0 0 24px rgba(182,255,59,.35);
+    padding:10px 18px 10px 12px; background:rgba(8,11,20,.92); border:2px solid #18e8ff; border-radius:12px; box-shadow:0 0 24px rgba(24,232,255,.35);
     transition:opacity .35s, transform .35s; max-width:min(92vw,460px); font-family:var(--ui); }
   #achToast.show { opacity:1; transform:translate(-50%,0); }
   #achToast .at, .ach .at { display:flex; flex-direction:column; gap:2px; text-align:left; }
-  #achToast i { font:700 10px var(--txt); letter-spacing:.18em; color:var(--acid); font-style:normal; }
+  #achToast .ai { color:#18e8ff; background:#0b2a33; }
+  #achToast i { font:700 10px var(--txt); letter-spacing:.18em; color:#18e8ff; font-style:normal; }
   #achToast b { font:800 23px var(--ui); color:#fff; } #achToast u { text-decoration:none; font:500 12px var(--txt); color:#b8c0d4; }
   .ai { flex:none; width:44px; height:44px; display:flex; align-items:center; justify-content:center; border-radius:10px; background:#161c32; color:var(--acid); }
   #achPanel { z-index:40; background:#05070c; justify-content:flex-start; align-items:stretch; overflow-y:auto; padding:18px max(16px,4vw) 40px; text-align:left; font-family:var(--ui); }
@@ -258,13 +266,11 @@
 <div id="touch" class="hidden">
   <div id="touchZone"></div>
   <div id="joyBase"><div id="joyKnob"></div></div>
-  <div id="btnUse" class="tbtn">E</div>
-  <div id="btnFlash" class="tbtn">R</div>
-  <div id="btnPotion" class="tbtn" style="display:none">F</div>
-  <div id="btnSpeed" class="tbtn" style="display:none">V</div>
-  <div id="btnJump" class="tbtn">JUMP</div>
+  <div id="tcol"><div id="btnUse" class="tbtn">E</div><div id="btnSpeed" class="tbtn" style="display:none"></div><div id="btnPotion" class="tbtn" style="display:none"></div><div id="btnJump" class="tbtn"></div></div>
+  <div id="btnFlash" class="tbtn"></div><div id="btnPause" class="tbtn"></div>
 </div>
 <div id="dbg" class="hidden"></div>
+<div id="rotate" class="hidden"><svg viewBox="0 0 24 24" width="84" height="84" fill="none" stroke="#18e8ff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.500" width="10" height="19" rx="2"/><path d="M11 18.500h2"/></svg><b>TURN YOUR PHONE</b><p>The game is played sideways.</p></div>
 
 <div id="loading" class="overlay">LOADING THE CITY…</div>
 
@@ -283,7 +289,7 @@
 <div id="panSet" class="panel hidden"></div>
 <div id="panMan" class="panel hidden"></div>
 
-<div id="pause" class="overlay hidden" data-kick="ESCAPE UNTHINGS" role="dialog" aria-modal="true" aria-label="Paused"><h2>PAUSED</h2><p>Click or press P to resume</p><div id="pauseKeys" aria-label="Controls"><span><b>W A S D</b> move</span><span><b>SHIFT</b> walk quietly</span><span><b>SPACE</b> jump</span><span><b>MOUSE</b> look</span><span><b>Z</b> zoom</span><span><b>E</b> interact</span><span><b>R</b> flashlight</span><span><b>F</b> stealth</span><span><b>V</b> speed</span><span><b>M</b> map</span><span><b>P / ESC</b> pause</span></div><div class="optrow audio"><span class="audioBtns" style="display:contents"></span></div><button id="pauseMenu" class="btn alt">MAIN MENU</button></div>
+<div id="pause" class="overlay hidden" data-kick="ESCAPE UNTHINGS" role="dialog" aria-modal="true" aria-label="Paused"><h2>PAUSED</h2><p><span class="noTouch">Click or press P to resume</span><span class="onlyTouch">Tap to resume</span></p><div id="pauseKeys" aria-label="Controls"><span><b>W A S D</b> move</span><span><b>SHIFT</b> walk quietly</span><span><b>SPACE</b> jump</span><span><b>MOUSE</b> look</span><span><b>Z</b> zoom</span><span><b>E</b> interact</span><span><b>R</b> flashlight</span><span><b>F</b> stealth</span><span><b>V</b> speed</span><span><b>M</b> map</span><span><b>P / ESC</b> pause</span></div><div class="optrow audio"><span class="audioBtns" style="display:contents"></span></div><button id="pauseMenu" class="btn alt">MAIN MENU</button></div>
 
 <div id="dead" class="overlay hidden" data-kick="RUN ENDED" role="dialog" aria-modal="true" aria-label="Caught">
   <h2>CAUGHT</h2>
