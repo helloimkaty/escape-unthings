@@ -1,13 +1,16 @@
 # Escape Unthings
 
-Horror-comedy browser game (Three.js). One file, no build step, no external links.
+Horror-comedy browser game (Three.js). No external links.
 
-- `index.html` - the game. Open it in a browser, or upload the zip to CrazyGames.
-- `red.html` - the same game with a red sky, red horizon and red haze.
-- `red.js` - the red look on its own (already included in `red.html`).
+- `index.html` - the game page and its loader (shows the loading percentage).
+- `game.js` - the game code. `a/` - images and sounds. Sounds load after the first click.
+- `red.html`, `red.js` - the same game with a red sky, red horizon and red haze.
+
+Images are stored without quality loss. Serve the folder from a web server; it does not run by double click.
 
 ## Latest changes (23 December 2026)
 - "Find 6 pages to escape" for 3 seconds at the start; the very first game puts one page near the start.
 - Game over title depends on pages found: 0-3 CAUGHT, 4 CLOSE, 5 ALMOST.
 - Win screen: music starts at once, NEW BEST in cyan.
 - How to play: Survive and Know the unthings sections; new About text; Misha's power in Manage unthings.
+- Faster loading: the single 16.7 MB file is split; about 7 MB is needed before the menu opens.
