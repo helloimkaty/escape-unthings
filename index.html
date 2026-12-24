@@ -113,13 +113,14 @@
   #btnJump { width:64px; height:64px; margin-top:4px; }
   #btnSpeed { color:#5ADFFF; border-color:rgba(90,223,255,.7); } #btnPotion { color:#E84BD8; border-color:rgba(232,75,216,.7); }
   #btnUse { opacity:.35; } #btnUse.ready { opacity:1; background:#18e8ff; border-color:#18e8ff; color:#04141a; }
-  #btnFlash { position:absolute; right:130px; top:6px; width:44px; height:44px; } #btnPause { position:absolute; left:14px; top:6px; width:44px; height:44px; }
+  #btnFlash { position:absolute; right:130px; top:6px; width:44px; height:44px; } #btnPause, #btnMap { position:absolute; left:14px; top:6px; width:44px; height:44px; } #btnMap { left:66px; }
   @media (max-height:350px) { .tbtn { width:42px; height:42px; } #btnJump { width:54px; height:54px; margin-top:0; } #tcol { gap:6px; bottom:12px; } }
-  body.touch #pages { left:70px; } body.touch #hpwrap, body.touch #pauseKeys, body.touch .noTouch, body:not(.touch) .onlyTouch { display:none; }
+  body.touch #pages { left:122px; } body.touch #hpwrap, body.touch #pauseKeys, body.touch .noTouch, body:not(.touch) .onlyTouch { display:none; }
   #rotate { position:fixed; inset:0; z-index:60; background:#07090f; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center; } #rotate b { font:400 38px var(--ui); letter-spacing:.06em; } #rotate p { margin:0; font:500 15px var(--txt); color:#c9d0e4; }
   /* phone held upright (or its rotation is locked): the whole game is drawn sideways, so it is always landscape */
   html.rot body { position:fixed; left:0; top:0; width:var(--rw); height:var(--rh); transform-origin:0 0; transform:translateX(var(--rh)) rotate(90deg); }
   html.rot #joyBase { --j:clamp(104px,calc(var(--rh)*.31),132px); left:max(calc(var(--rw)*.06),28px); bottom:max(calc(var(--rh)*.11),26px); } html.rot #tcol { right:max(calc(var(--rw)*.03),18px); bottom:max(calc(var(--rh)*.06),16px); }
+  html.rot #mapBox canvas { max-width:calc(var(--rw)*.94) !important; max-height:calc(var(--rh)*.86) !important; }
   html.rot #note img { max-height:calc(var(--rh)*.84) !important; max-width:calc(var(--rw)*.9) !important; }
   @media (max-width:350px) { html.rot .tbtn { width:42px; height:42px; } html.rot #btnJump { width:54px; height:54px; margin-top:0; } html.rot #tcol { gap:6px; bottom:12px; } }
   #rotate svg { animation:turn 2.4s ease-in-out infinite; } @keyframes turn { 0%,25% { transform:rotate(0); } 60%,100% { transform:rotate(-90deg); } }
@@ -258,7 +259,7 @@
   }
 
 </style>
-<link rel="preload" href="game.js?v=b1928d53" as="script">
+<link rel="preload" href="game.js?v=d454c39f" as="script">
 </head><body>
 
 
@@ -286,7 +287,7 @@
   <div id="touchZone"></div>
   <div id="joyBase"><div id="joyKnob"></div></div>
   <div id="tcol"><div id="btnUse" class="tbtn">E</div><div id="btnSpeed" class="tbtn" style="display:none"></div><div id="btnPotion" class="tbtn" style="display:none"></div><div id="btnJump" class="tbtn"></div></div>
-  <div id="btnFlash" class="tbtn"></div><div id="btnPause" class="tbtn"></div>
+  <div id="btnFlash" class="tbtn"></div><div id="btnPause" class="tbtn"></div><div id="btnMap" class="tbtn"></div>
 </div>
 <div id="dbg" class="hidden"></div>
 <div id="rotate" class="hidden"><svg viewBox="0 0 24 24" width="84" height="84" fill="none" stroke="#18e8ff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.500" width="10" height="19" rx="2"/><path d="M11 18.500h2"/></svg><b>TURN YOUR PHONE</b><p>The game is played sideways. Tap to continue.</p></div>
@@ -329,7 +330,7 @@
   const one=async([p,n])=>{for(let t=0;;t++)try{const r=await fetch(p);if(!r.ok)throw new Error(r.status);U[p]=URL.createObjectURL(await r.blob());got+=n;show();return}catch(e){if(t>=2){U[p]=p;got+=n;return}}};
   await Promise.all(Array.from({length:12},async()=>{while(k<L.length)await one(L[k++])}));
   window.__A=p=>U[p]||p;
-  for(const f of ["game.js?v=b1928d53"]){const c=document.createElement("script");c.src=f;c.onerror=()=>{el.textContent="Could not load the game. Please refresh the page."};document.body.appendChild(c);await new Promise(r=>{c.onload=r})}
+  for(const f of ["game.js?v=d454c39f"]){const c=document.createElement("script");c.src=f;c.onerror=()=>{el.textContent="Could not load the game. Please refresh the page."};document.body.appendChild(c);await new Promise(r=>{c.onload=r})}
 })();
 </script>
 </body></html>
