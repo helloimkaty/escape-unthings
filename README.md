@@ -17,3 +17,4 @@ Images are stored without quality loss. Serve the folder from a web server; it d
 - Phone controls: always landscape (a short "turn your phone" message, then the game is drawn sideways even when rotation is locked), joystick bottom left, E / speed / stealth / jump bottom right, swipe anywhere else to look, flashlight next to the battery, pause top left.
 - Achievement popup is cyan. Laptops with a touch screen keep mouse controls.
 - Unthings no longer get stuck on stairs, garage ramps, doorways and low rails: they plan the way between floors. Sound comes back on iPhone after a call.
+- Misha no longer gives up or wanders off when you hide behind a wall or stare at him. No unthing runs away for two seconds after bumping into a corner.
