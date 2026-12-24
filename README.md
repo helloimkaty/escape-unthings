@@ -18,3 +18,5 @@ Images are stored without quality loss. Serve the folder from a web server; it d
 - Achievement popup is cyan. Laptops with a touch screen keep mouse controls.
 - Unthings no longer get stuck on stairs, garage ramps, doorways and low rails: they plan the way between floors. Sound comes back on iPhone after a call.
 - Misha no longer gives up or wanders off when you hide behind a wall or stare at him. No unthing runs away for two seconds after bumping into a corner.
+
+- Unthings climb the Empire State Building (stairs and lift), no longer hang on facades, and find narrow and far doors.

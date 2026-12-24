@@ -259,7 +259,7 @@
   }
 
 </style>
-<link rel="preload" href="game.js?v=93f523b5" as="script">
+<link rel="preload" href="game.js?v=08cd6a56" as="script">
 </head><body>
 
 
@@ -330,7 +330,7 @@
   const one=async([p,n])=>{for(let t=0;;t++)try{const r=await fetch(p);if(!r.ok)throw new Error(r.status);U[p]=URL.createObjectURL(await r.blob());got+=n;show();return}catch(e){if(t>=2){U[p]=p;got+=n;return}}};
   await Promise.all(Array.from({length:12},async()=>{while(k<L.length)await one(L[k++])}));
   window.__A=p=>U[p]||p;
-  for(const f of ["game.js?v=93f523b5"]){const c=document.createElement("script");c.src=f;c.onerror=()=>{el.textContent="Could not load the game. Please refresh the page."};document.body.appendChild(c);await new Promise(r=>{c.onload=r})}
+  for(const f of ["game.js?v=08cd6a56"]){const c=document.createElement("script");c.src=f;c.onerror=()=>{el.textContent="Could not load the game. Please refresh the page."};document.body.appendChild(c);await new Promise(r=>{c.onload=r})}
 })();
 </script>
 </body></html>
