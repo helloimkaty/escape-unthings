@@ -7,7 +7,7 @@
   :root { --ui:'Shadows Into Light','Segoe Print','Bradley Hand',cursive; --txt:'Roboto',system-ui,sans-serif; }
   :root { --acid:#b6ff3b; --pink:#ff3d8b; --ink:#07090f; }
   * { box-sizing: border-box; }
-  html, body { margin:0; height:100%; background:var(--ink); overflow:hidden; color:#fff;
+  html, body { -webkit-touch-callout:none; margin:0; height:100%; background:var(--ink); overflow:hidden; color:#fff;
     font-family: var(--ui); user-select:none; -webkit-user-select:none; }
   #game, #game canvas { position:fixed; inset:0; width:100%; height:100%; display:block; }
   .overlay { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:16px; }
@@ -157,7 +157,7 @@
   #achToast.show { opacity:1; transform:translate(-50%,0); }
   #achToast .at, .ach .at { display:flex; flex-direction:column; gap:2px; text-align:left; }
   #achToast .ai { color:#18e8ff; background:#0b2a33; }
-  #achToast i { font:700 10px var(--txt); letter-spacing:.18em; color:#18e8ff; font-style:normal; }
+  #achToast i { font:700 11px var(--txt); letter-spacing:.18em; color:#18e8ff; font-style:normal; }
   #achToast b { font:800 23px var(--ui); color:#fff; } #achToast u { text-decoration:none; font:500 12px var(--txt); color:#b8c0d4; }
   .ai { flex:none; width:44px; height:44px; display:flex; align-items:center; justify-content:center; border-radius:10px; background:#161c32; color:var(--acid); }
   #achPanel { z-index:40; background:#05070c; justify-content:flex-start; align-items:stretch; overflow-y:auto; padding:18px max(16px,4vw) 40px; text-align:left; font-family:var(--ui); }
@@ -259,7 +259,7 @@
   }
 
 </style>
-<link rel="preload" href="game.js?v=d454c39f" as="script">
+<link rel="preload" href="game.js?v=6a3abe70" as="script">
 </head><body>
 
 
@@ -330,7 +330,7 @@
   const one=async([p,n])=>{for(let t=0;;t++)try{const r=await fetch(p);if(!r.ok)throw new Error(r.status);U[p]=URL.createObjectURL(await r.blob());got+=n;show();return}catch(e){if(t>=2){U[p]=p;got+=n;return}}};
   await Promise.all(Array.from({length:12},async()=>{while(k<L.length)await one(L[k++])}));
   window.__A=p=>U[p]||p;
-  for(const f of ["game.js?v=d454c39f", "red.js"]){const c=document.createElement("script");c.src=f;c.onerror=()=>{el.textContent="Could not load the game. Please refresh the page."};document.body.appendChild(c);await new Promise(r=>{c.onload=r})}
+  for(const f of ["game.js?v=6a3abe70", "red.js"]){const c=document.createElement("script");c.src=f;c.onerror=()=>{el.textContent="Could not load the game. Please refresh the page."};document.body.appendChild(c);await new Promise(r=>{c.onload=r})}
 })();
 </script>
 </body></html>

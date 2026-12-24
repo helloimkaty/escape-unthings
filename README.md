@@ -16,3 +16,4 @@ Images are stored without quality loss. Serve the folder from a web server; it d
 - Faster loading: the single 16.7 MB file is split; about 7 MB is needed before the menu opens.
 - Phone controls: always landscape (a short "turn your phone" message, then the game is drawn sideways even when rotation is locked), joystick bottom left, E / speed / stealth / jump bottom right, swipe anywhere else to look, flashlight next to the battery, pause top left.
 - Achievement popup is cyan. Laptops with a touch screen keep mouse controls.
+- Unthings no longer get stuck on stairs, garage ramps, doorways and low rails: they plan the way between floors. Sound comes back on iPhone after a call.
