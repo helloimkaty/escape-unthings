@@ -117,7 +117,12 @@
   @media (max-height:350px) { .tbtn { width:42px; height:42px; } #btnJump { width:54px; height:54px; margin-top:0; } #tcol { gap:6px; bottom:12px; } }
   body.touch #pages { left:70px; } body.touch #hpwrap, body.touch #pauseKeys, body.touch .noTouch, body:not(.touch) .onlyTouch { display:none; }
   #rotate { position:fixed; inset:0; z-index:60; background:#07090f; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center; } #rotate b { font:400 38px var(--ui); letter-spacing:.06em; } #rotate p { margin:0; font:500 15px var(--txt); color:#c9d0e4; }
-  #rotate svg { animation:turn 2.4s ease-in-out infinite; } @keyframes turn { 0%,25% { transform:rotate(0); } 60%,100% { transform:rotate(90deg); } }
+  /* phone held upright (or its rotation is locked): the whole game is drawn sideways, so it is always landscape */
+  html.rot body { position:fixed; left:0; top:0; width:var(--rw); height:var(--rh); transform-origin:0 0; transform:translateX(var(--rh)) rotate(90deg); }
+  html.rot #joyBase { --j:clamp(104px,calc(var(--rh)*.31),132px); left:max(calc(var(--rw)*.06),28px); bottom:max(calc(var(--rh)*.11),26px); } html.rot #tcol { right:max(calc(var(--rw)*.03),18px); bottom:max(calc(var(--rh)*.06),16px); }
+  html.rot #note img { max-height:calc(var(--rh)*.84) !important; max-width:calc(var(--rw)*.9) !important; }
+  @media (max-width:350px) { html.rot .tbtn { width:42px; height:42px; } html.rot #btnJump { width:54px; height:54px; margin-top:0; } html.rot #tcol { gap:6px; bottom:12px; } }
+  #rotate svg { animation:turn 2.4s ease-in-out infinite; } @keyframes turn { 0%,25% { transform:rotate(0); } 60%,100% { transform:rotate(-90deg); } }
   body.touch #hint { bottom:auto; top:46px; font-size:12px; }
   body.touch #prompt { top:40%; }
   #prompt { position:absolute; top:58%; left:50%; transform:translateX(-50%); font:700 15px var(--txt); color:#fff; background:rgba(0,0,0,.6); padding:7px 14px; border-radius:8px; letter-spacing:.04em; pointer-events:none; }
@@ -270,7 +275,7 @@
   <div id="btnFlash" class="tbtn"></div><div id="btnPause" class="tbtn"></div>
 </div>
 <div id="dbg" class="hidden"></div>
-<div id="rotate" class="hidden"><svg viewBox="0 0 24 24" width="84" height="84" fill="none" stroke="#18e8ff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.500" width="10" height="19" rx="2"/><path d="M11 18.500h2"/></svg><b>TURN YOUR PHONE</b><p>The game is played sideways.</p></div>
+<div id="rotate" class="hidden"><svg viewBox="0 0 24 24" width="84" height="84" fill="none" stroke="#18e8ff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.500" width="10" height="19" rx="2"/><path d="M11 18.500h2"/></svg><b>TURN YOUR PHONE</b><p>The game is played sideways. Tap to continue.</p></div>
 
 <div id="loading" class="overlay">LOADING THE CITY…</div>
 
