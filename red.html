@@ -235,6 +235,12 @@
     .mode { padding:4px 6px 5px; } .mode .tx { gap:1px; } .mt { font-size:clamp(24px,5.2vh,32px); }
     #menuBox { gap:6px; margin-bottom:6vh; }   /* the modes block sits a little higher on small screens */
   }
+  #menuTR { z-index:2; }   /* above the left menu column, which covers the whole width on phones and swallowed the taps */
+  @media (max-width:640px) {
+    .panel .achHead h2, #achPanel .achHead h2 { font-size:clamp(18px,6.2vw,30px); white-space:nowrap; }
+    .achHead .btn, #achPanel .achHead .btn, .panel .achHead .btn { padding:10px 14px; }
+    .anGrid { grid-auto-flow:row; grid-template-columns:repeat(3,minmax(0,1fr)); } .acard img { height:clamp(90px,17vh,150px); } .acard .apow { -webkit-line-clamp:3; }
+  }
   /* accessibility: visible keyboard focus on every control, calmer motion on request */
   button:focus-visible, [role=button]:focus-visible { outline:3px solid #fff; outline-offset:3px; }
   .rndBtn:focus-visible, #dead #retry:focus-visible { outline-color:#18e8ff; }
