@@ -260,21 +260,26 @@
 
 
   /* Y8 build: ad button, camera cut-outs and browser bars on phones, older browsers */
-  .y8row { margin:0 !important; } .y8ad { display:inline-flex; align-items:center; gap:10px; border-color:#E84BD8 !important; } .y8ic { display:flex; color:#E84BD8; } .y8ic svg { width:20px; height:20px; }
+  .y8row { margin:0 !important; } .y8ad { display:inline-flex; align-items:center; gap:10px; border-color:#E84BD8 !important; } .y8ic { display:flex; color:#E84BD8; } .y8ic svg { width:22px; height:22px; }
+  #y8L { position:fixed; right:104px; top:77px; display:flex; align-items:center; gap:6px; color:#E84BD8; } #y8L svg { width:28px; height:28px; } #y8L b { font:700 13px/1 var(--txt); color:#fff; border:1px solid rgba(255,255,255,.6); border-radius:4px; padding:3px 6px; background:rgba(0,0,0,.45); }
+  body.y8np #y8L { right:17px; top:52px; } #btnAd { position:absolute; right:104px; top:58px; width:44px; height:44px; color:#E84BD8; border-color:#E84BD8; } #btnAd svg { width:24px; height:24px; } body.y8np #btnAd { right:17px; top:52px; }
+  body:not(.y8on) #y8L, body.touch #y8L, body:not(.y8on) #btnAd, body:not(.y8on) .y8row, body:not(.y8on) .y8key { display:none !important; }
+  #y8safe { position:fixed; left:50%; top:122px; transform:translateX(-50%); width:min(260px,60vw); text-align:center; font:800 14px/1 var(--txt); letter-spacing:2px; color:#fff; text-shadow:0 0 8px #18e8ff,0 1px 3px #000; } #y8safe .bar { margin-top:5px; height:7px; border:2px solid #fff; border-radius:5px; background:rgba(0,0,0,.5); overflow:hidden; } #y8safe .bar i { display:block; height:100%; background:#18e8ff; }
   :root { --sl:env(safe-area-inset-left,0px); --sr:env(safe-area-inset-right,0px); --sb:env(safe-area-inset-bottom,0px); --st:env(safe-area-inset-top,0px); }
   html.rot { --sl:env(safe-area-inset-top,0px); --sr:env(safe-area-inset-bottom,0px); --sb:env(safe-area-inset-left,0px); --st:env(safe-area-inset-right,0px); }
   @supports (height:100dvh) { html, body { height:100dvh; } html.rot body { height:var(--rh); } }
-  #joyBase { margin:0 0 var(--sb) var(--sl); } #tcol { margin:0 var(--sr) var(--sb) 0; } #btnPause, #btnMap, #pages { margin:var(--st) 0 0 var(--sl); } #btnFlash, #battery, #spare, #potion, #speedv { margin:var(--st) var(--sr) 0 0; } #menuL { margin-left:var(--sl); } #menuTR { margin-right:var(--sr); }
+  #joyBase { margin:0 0 var(--sb) var(--sl); } #tcol { margin:0 var(--sr) var(--sb) 0; } #btnPause, #btnMap, #pages { margin:var(--st) 0 0 var(--sl); } #btnAd, #y8L, #btnFlash, #battery, #spare, #potion, #speedv { margin:var(--st) var(--sr) 0 0; } #menuL { margin-left:var(--sl); } #menuTR { margin-right:var(--sr); }
   @media (max-height:430px), (max-width:430px) and (orientation:portrait) {
     body.touch #dead h2, body.touch #win h2, body.touch #pause h2 { font-size:38px; margin-bottom:4px; } body.touch #dead p, body.touch #pause p, body.touch #win p { margin-bottom:10px; } body.touch #dead p span { font-size:24px !important; margin-bottom:2px !important; }
     body.touch #dead .btn, body.touch #pause .btn, body.touch #win .btn { font-size:15px; padding:9px 18px; }
+    #y8safe { top:84px; }
     body.touch #achToast { left:12px !important; right:auto !important; top:10px !important; transform:scale(.72) !important; transform-origin:0 0; }
   }
-  @media (max-height:315px), (max-width:315px) and (orientation:portrait) { body.touch .tbtn { width:37px; height:37px; } body.touch #btnJump { width:52px; height:52px; } body.touch #tcol { gap:5px; bottom:10px; } body.touch #btnFlash, body.touch #btnPause, body.touch #btnMap { width:42px; height:42px; } }
+  @media (max-height:315px), (max-width:315px) and (orientation:portrait) { body.touch .tbtn { width:37px; height:37px; } body.touch #btnAd { width:42px; height:42px; } body.touch #btnJump { width:52px; height:52px; } body.touch #tcol { gap:5px; bottom:10px; } body.touch #btnFlash, body.touch #btnPause, body.touch #btnMap { width:42px; height:42px; } }
   @supports not selector(:has(*)) { .panel, #achPanel { background:#05070c; } }
 </style>
 <script src="https://cdn.y8.com/minimal-sdk/2-0/y8.min.js" async></script>
-<link rel="preload" href="game.js?v=9d4d10f5" as="script">
+<link rel="preload" href="game.js?v=fde9899c" as="script">
 </head><body>
 
 
@@ -339,42 +344,51 @@
 </div>
 
 <script>
-// Y8 SDK: ads only between runs, or when the player asks for one. The game never waits for the SDK.
+// Y8 SDK: ads only when the player asks for one (continue after being caught, or an instant shield). The game never waits for the SDK.
 (()=>{
-  const APP="6b2e5ee4e9289acd44b78f48",GAME="310243",GAP=180,FIRST=90;
-  const $=id=>document.getElementById(id),now=()=>performance.now()/1e3;
-  const Y=window.__y8={mute:false,gift:false,noLock:false,ready:false,ad:false,g:null};
-  let sdk=null,last=now()-GAP+FIRST,busy=false,none=0;
-  const apply=()=>{if(!Y.g)return;const away=document.hidden||Y.away;Y.mute=Y.ad||away;if(away||Y.ad)Y.g.pause();if(Y.mute)Y.g.sound(false)};
-  const adOn=()=>{Y.ad=true;last=now();apply()},adOff=()=>{Y.ad=false;last=now();apply();window.focus()};
-  // one ad break; done(shown, rewarded) is called exactly once, also when ads are blocked or missing
-  const ask=(type,name,done)=>{
+  const APP="6b2e5ee4e9289acd44b78f48",GAME="310243";
+  const $=id=>document.getElementById(id);
+  const Y=window.__y8={mute:false,gift:false,grace:0,ready:false,ad:false,busy:false,g:null};
+  let sdk=null,lt=0;
+  const apply=()=>{if(!Y.g)return;const away=document.hidden||Y.away;Y.mute=Y.ad||away;if(Y.mute){Y.g.pause();Y.g.sound(false)}};
+  const adOn=()=>{Y.ad=true;apply()},adOff=()=>{Y.ad=false;apply();window.focus()};
+  // one ad; done(shown, earned) is called exactly once, also when ads are blocked or missing
+  const ask=(name,done)=>{
     let shown=false,won=false,over=false;
     const end=()=>{if(over)return;over=true;clearTimeout(t);if(Y.ad)adOff();done(shown,won)};
-    const t=setTimeout(()=>{if(!shown)end()},type==="reward"?4000:2000);
-    try{const r=sdk.showAd({type,name,
+    const t=setTimeout(()=>{if(!shown)end()},5000);
+    try{const r=sdk.showAd({type:"reward",name,
       beforeAd:()=>{shown=true;adOn()},
       afterAd:()=>{adOff();setTimeout(end,1500)},
       beforeReward:f=>{if(!over)f()},adViewed:()=>{won=true},adDismissed:()=>{},
       adBreakDone:()=>end()});if(r&&r.catch)r.catch(()=>end())}catch(e){end()}};
-  Y.between=(go,play)=>{
-    if(busy)return;if(!Y.ready||now()-last<GAP){go();return}
-    busy=true;ask("next","run-ended",shown=>{busy=false;if(shown&&play)Y.g.held(go);else go()})};
-  Y.reward=start=>{
-    if(busy||!Y.ready)return;busy=true;label("LOADING AD...");
-    ask("reward","stealth",(shown,won)=>{busy=false;
-      if(won){Y.gift=true;if(start)Y.g.held(()=>Y.g.restart());label("READY: 15 S INVISIBLE",1);return}
-      if(!shown){none=now()+45;label("NO AD RIGHT NOW",1)}else label()})};
-  let lt=0;const label=(t,fade)=>{clearTimeout(lt);for(const b of document.querySelectorAll(".y8ad"))b.lastChild.textContent=t||"WATCH AD: 15 S INVISIBLE";if(fade)lt=setTimeout(()=>{label();show()},2500)};
-  const show=()=>{const ic=document.querySelector("#potion .pi");for(const s of document.querySelectorAll(".y8ic"))if(!s.firstChild&&ic)s.innerHTML=ic.innerHTML;const on=Y.ready&&!Y.gift&&now()>none;for(const b of document.querySelectorAll(".y8ad"))b.style.display=on?"":"none"};
-  const button=(before,start)=>{const w=document.createElement("div");w.className="optrow y8row";w.innerHTML='<button class="btn alt y8ad" style="display:none"><span class="y8ic"></span><span>WATCH AD: 15 S INVISIBLE</span></button>';
-    before(w);w.addEventListener("click",e=>{e.stopPropagation();if(e.target.closest(".y8ad"))Y.reward(start)})};
-  Y.init=g=>{Y.g=g;button(w=>$("pauseMenu").before(w),false);button(w=>$("dead").append(w),true);
-    for(const id of ["pause","dead"])new MutationObserver(()=>{if(!busy)show()}).observe($(id),{attributes:true,attributeFilter:["class"]})};
+  const label=(t,fade)=>{clearTimeout(lt);$("y8go").lastChild.textContent=t||"WATCH AD: KEEP PLAYING";if(fade)lt=setTimeout(label,2500)};
+  const title=t=>{$("pause").querySelector("h2").textContent=t||"PAUSED"};
+  Y.revive=()=>{if(Y.busy||!Y.ready)return;Y.busy=true;label("LOADING AD...");
+    ask("continue",(shown,won)=>{Y.busy=false;if(won){label();Y.g.revive();Y.grace=3;title("YOU ARE BACK")}else label(shown?"":"NO AD RIGHT NOW",!shown)})};
+  Y.shield=()=>{if(Y.busy||!Y.g.playing())return;
+    if(!Y.ready){Y.g.say("No ad available");return}
+    if(Y.g.invisible()){Y.g.say("Already invisible");return}
+    Y.busy=true;Y.g.pause();title("LOADING AD...");
+    ask("shield",(shown,won)=>{Y.busy=false;if(won)Y.gift=true;title(won?"SHIELD READY":shown?"":"NO AD RIGHT NOW")})};
+  const show=()=>{document.body.classList.toggle("y8on",Y.ready)};
+  Y.init=g=>{Y.g=g;const w=document.createElement("div");w.className="optrow y8row";w.innerHTML='<button id="y8go" class="btn alt y8ad"><span class="y8ic"></span><span>WATCH AD: KEEP PLAYING</span></button>';
+    $("dead").append(w);w.addEventListener("click",e=>{e.stopPropagation();if(e.target.closest("#y8go"))Y.revive()});
+    const cam='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><rect x="2" y="5.500" width="13.500" height="13" rx="3" fill="currentColor" fill-opacity=".4"/><path d="M15.500 10.500 22 7v10l-6.500-3.500" fill="currentColor" fill-opacity=".4"/></svg>';
+    w.querySelector(".y8ic").innerHTML=cam;
+    const k=document.createElement("div");k.id="y8L";k.innerHTML=cam+"<b>L</b>";$("hud").append(k);
+    const b=document.createElement("div");b.id="btnAd";b.className="tbtn";b.innerHTML=cam;$("touch").append(b);
+    const n=document.createElement("div");n.id="y8safe";n.className="hidden";n.innerHTML='<div></div><div class="bar"><i></i></div>';$("hud").append(n);
+    const q=document.createElement("span");q.className="y8key";q.innerHTML="<b>L</b> shield (watch ad)";$("pauseKeys").append(q);
+    new MutationObserver(()=>{if(!Y.busy&&$("pause").classList.contains("hidden"))title()}).observe($("pause"),{attributes:true,attributeFilter:["class"]});show()};
+  // called every playing frame
+  let was=false;Y.tick=(dt,pow)=>{if(Y.pow!==pow){Y.pow=pow;document.body.classList.toggle("y8np",!pow)}
+    if(Y.grace>0)Y.grace-=dt;const on=Y.grace>0,n=$("y8safe");if(on!==was){was=on;n.classList.toggle("hidden",!on)}
+    if(on){n.firstChild.textContent="SAFE  "+Y.grace.toFixed(1)+"s";n.querySelector("i").style.width=Y.grace/3*100+"%"}};
   addEventListener("blur",()=>{Y.away=true;apply()});
   for(const e of ["focus","pointerdown"])addEventListener(e,()=>{Y.away=false;apply()},true);
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)Y.away=false;apply()});
-  addEventListener("y8sdk.ready",()=>{try{sdk=y8.sdk();sdk.init({appId:APP,autoLogin:true},{gameId:GAME,preloadAdBreaks:"on",sound:"on",onReady:()=>{Y.ready=true;show()}})}catch(e){}},{once:true});
+  addEventListener("y8sdk.ready",()=>{try{sdk=y8.sdk();sdk.init({appId:APP,autoLogin:true},{gameId:GAME,preloadAdBreaks:"on",sound:"on",onReady:()=>{Y.ready=true;show()}});sdk.onAuth(()=>{})}catch(e){}},{once:true});
   if(window.y8&&window.y8.emitReadyEvent)window.y8.emitReadyEvent();
 })();
 </script>
@@ -387,7 +401,7 @@
   const one=async([p,n])=>{for(let t=0;;t++)try{const r=await fetch(p);if(!r.ok)throw new Error(r.status);U[p]=URL.createObjectURL(await r.blob());got+=n;show();return}catch(e){if(t>=2){U[p]=p;got+=n;return}}};
   await Promise.all(Array.from({length:12},async()=>{while(k<L.length)await one(L[k++])}));
   window.__A=p=>U[p]||p;
-  for(const f of ["game.js?v=9d4d10f5"]){const c=document.createElement("script");c.src=f;c.onerror=()=>{el.textContent="Could not load the game. Please refresh the page."};document.body.appendChild(c);await new Promise(r=>{c.onload=r})}
+  for(const f of ["game.js?v=fde9899c"]){const c=document.createElement("script");c.src=f;c.onerror=()=>{el.textContent="Could not load the game. Please refresh the page."};document.body.appendChild(c);await new Promise(r=>{c.onload=r})}
 })();
 </script>
 </body></html>

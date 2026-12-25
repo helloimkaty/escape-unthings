@@ -21,4 +21,4 @@ Images are stored without quality loss. Serve the folder from a web server; it d
 
 - Unthings climb the Empire State Building (stairs and lift), no longer hang on facades, and find narrow and far doors.
 
-- /y8/ is the separate Y8 build (Y8 SDK, ads between runs, optional ad for 15 s stealth). The root is the CrazyGames version and stays as submitted.
+- /y8/ is the separate Y8 build (Y8 SDK, optional ads: keep playing after being caught, instant shield on L). The root is the CrazyGames version and stays as submitted.
