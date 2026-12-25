@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Escape Unthings</title>
+<style>
+:root { color-scheme: dark; }
+
+  :root { --ui:'Shadows Into Light','Segoe Print','Bradley Hand',cursive; --txt:'Roboto',system-ui,sans-serif; }
+  :root { --acid:#b6ff3b; --pink:#ff3d8b; --ink:#07090f; }
+  * { box-sizing: border-box; }
+  html, body { -webkit-touch-callout:none; margin:0; height:100%; background:var(--ink); overflow:hidden; color:#fff;
+    font-family: var(--ui); user-select:none; -webkit-user-select:none; }
+  #game, #game canvas { position:fixed; inset:0; width:100%; height:100%; display:block; }
+  .overlay { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:16px; }
+  .hidden { display:none !important; }
+
+  #loading { background:var(--ink); font-size:22px; letter-spacing:.12em; }
+  /* ---- main menu: acid green / hot pink on near-black, Shadows Into Light type with hard offset shadows (same language as the in-game title, HUD and chips) ---- */
+  #menu { display:block; padding:0; text-align:left; overflow-y:auto;
+          background:linear-gradient(90deg, rgba(4,6,10,.9) 0%, rgba(4,6,10,.62) 34%, rgba(4,6,10,.05) 66%), linear-gradient(0deg, rgba(4,6,10,.55) 0%, rgba(4,6,10,0) 28%); }
+  #menuL { position:absolute; left:max(26px,3.2vw); top:max(16px,2.6vh); bottom:max(16px,2.6vh); width:min(540px,52vw); display:flex; flex-direction:column; gap:max(8px,1.5vh); }
+  #logo { display:block; width:auto; height:auto; max-width:100%; max-height:33vh; object-fit:contain; object-position:left top; align-self:flex-start; pointer-events:none;
+          filter:drop-shadow(0 0 18px rgba(255,61,139,.35)) drop-shadow(0 4px 10px rgba(0,0,0,.7)); animation:glitch 7s infinite; }
+  @keyframes glitch { 0%,90%,100% { transform:none; } 91% { transform:translate(-4px,1px); filter:drop-shadow(4px 0 0 #ff3d8b) drop-shadow(-4px 0 0 #18e8ff); }
+                      93% { transform:translate(3px,-1px); filter:drop-shadow(-4px 0 0 #ff3d8b) drop-shadow(4px 0 0 #18e8ff); } 95% { transform:none; } }
+  #menuBox { margin-top:auto; align-self:flex-start; max-width:100%; padding-left:10px; display:flex; flex-direction:column; gap:max(8px,1.5vh); }
+  #modes { display:flex; flex-direction:column; gap:0; width:0; min-width:100%; }   /* as wide as the two buttons below, never wider */
+  .mode { all:unset; cursor:pointer; box-sizing:border-box; display:block; width:100%; position:relative; padding:clamp(8px,1.5vh,16px) 6px clamp(8px,1.4vh,15px); color:#fff; }
+  .mode::before, .mode:last-child::after { content:''; position:absolute; left:0; right:0; top:0; height:2px; background:linear-gradient(90deg, rgba(255,255,255,.85) 0%, rgba(255,255,255,.4) 55%, rgba(255,255,255,0) 100%); box-shadow:0 0 7px rgba(255,255,255,.3); filter:blur(.5px); }
+  .mode:last-child::after { top:auto; bottom:0; }
+  .mode .tx { display:flex; flex-direction:column; gap:5px; min-width:0; }
+  .mt { display:block; font:400 clamp(32px,6.4vh,56px)/1 var(--ui); letter-spacing:.05em; color:#fff; text-transform:uppercase; }
+  .ms { font:600 clamp(11px,1.7vh,14px)/1.2 var(--txt); color:#aeb7d0; letter-spacing:.03em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .mode:hover .ms, .mode:focus-visible .ms { color:#fff; }
+  .mode:hover .mt, .mode:focus-visible .mt { animation:modeGlitch 1.1s infinite; text-shadow:0 0 3px rgba(255,255,255,.95), 0 0 10px rgba(255,255,255,.6); }
+  @keyframes modeGlitch { 0%,30%,100% { transform:none; text-shadow:0 0 3px rgba(255,255,255,.95), 0 0 10px rgba(255,255,255,.6); } 7% { transform:translate(-3px,1px); text-shadow:3px 0 #ff3d8b, -3px 0 #18e8ff, 0 0 3px rgba(255,255,255,.95), 0 0 10px rgba(255,255,255,.6); }
+                          15% { transform:translate(3px,-1px); text-shadow:-3px 0 #ff3d8b, 3px 0 #18e8ff, 0 0 3px rgba(255,255,255,.95), 0 0 10px rgba(255,255,255,.6); } 22% { transform:translate(-1px,0); text-shadow:2px 0 #ff3d8b, -2px 0 #18e8ff, 0 0 3px rgba(255,255,255,.95), 0 0 10px rgba(255,255,255,.6); } }
+  #menuBot { display:flex; gap:12px; flex-wrap:nowrap; margin-top:4px; }
+  .mini { all:unset; cursor:pointer; box-sizing:border-box; display:flex; align-items:center; gap:10px; height:clamp(38px,6vh,50px); padding:0 18px 0 14px; border:2px solid rgba(255,255,255,.22); border-radius:999px; background:rgba(12,16,28,.82);
+          color:#dfe6ff; font:500 clamp(12px,1.9vh,15px)/1 var(--txt); letter-spacing:.07em; text-transform:uppercase; transition:border-color .12s,color .12s,background .12s; }
+  .mini svg { width:20px; height:20px; flex:none; color:#fff; } .mini:hover, .mini:focus-visible { border-color:#fff; color:#fff; background:rgba(255,255,255,.1); }
+  #menuTR { position:absolute; right:max(26px,3.2vw); top:max(16px,2.6vh); display:flex; align-items:center; gap:12px; }
+  .topb { all:unset; cursor:pointer; display:flex; align-items:center; gap:10px; height:clamp(40px,6.4vh,52px); padding:0 18px 0 8px; color:#fff; border:2px solid rgba(255,255,255,.2); border-radius:999px; background:rgba(12,16,28,.82);
+          font:500 clamp(12px,1.9vh,15px)/1 var(--txt); letter-spacing:.07em; text-transform:uppercase; transition:border-color .12s,color .12s,background .12s; }
+  .topb svg { width:20px; height:20px; padding:6px; box-sizing:content-box; border-radius:50%; background:#ff3d8b; color:#0a0d14; flex:none; }
+  #setBtn svg { background:#18e8ff; }
+  .topb small { font:800 12px var(--txt); color:#ff3d8b; letter-spacing:.06em; background:rgba(255,61,139,.14); padding:3px 7px; border-radius:99px; }
+  .topb:hover, .topb:focus-visible { border-color:#ff3d8b; background:rgba(40,12,26,.85); } #setBtn:hover, #setBtn:focus-visible { border-color:#18e8ff; background:rgba(8,30,38,.85); }
+  .panel { position:fixed; inset:0; z-index:40; background:radial-gradient(ellipse at 20% 0%, rgba(18,26,44,.5) 0%, rgba(4,6,12,.66) 70%); display:flex; flex-direction:column; align-items:stretch; overflow-y:auto; padding:18px max(16px,4vw) 40px; text-align:left; font-family:var(--ui); }
+  body:has(.panel:not(.hidden)) #menuTR, body:has(.panel:not(.hidden)) #menuL, body:has(#achPanel:not(.hidden)) #menuTR, body:has(#achPanel:not(.hidden)) #menuL { visibility:hidden; }
+  .panel .achHead { background:transparent; position:static; }
+  .panel .achHead h2 { font:400 54px var(--ui); letter-spacing:.05em; color:#fff; text-shadow:none; } .panel .achHead h2 em { font-style:normal; color:var(--pink); }
+  .panel .achHead .btn { display:flex; align-items:center; gap:9px; font:500 16px var(--txt); letter-spacing:.02em; padding:11px 22px; border-radius:14px; margin:0; background:rgba(14,18,32,.7); border:2px solid rgba(255,255,255,.22); } .panel .achHead .btn svg { width:18px; height:18px; }
+  #panMan .pBody { max-width:none; margin:0; }
+  .manTop { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:6px; } .manTop p { margin:0; font-size:16px; }
+  .rndBtn { all:unset; cursor:pointer; display:flex; align-items:center; gap:9px; padding:11px 22px; border-radius:14px; background:#18e8ff; color:#04141a; font:500 16px var(--txt); letter-spacing:.02em; } .rndBtn svg { width:18px; height:18px; } .rndBtn:hover { filter:brightness(1.12); }
+  .anGrid { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:10px; margin-top:18px; }   /* always one row; text truncates on small screens */
+  .acard { all:unset; cursor:pointer; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; gap:8px; padding:10px 10px 16px; border:2px solid rgba(255,255,255,.12); border-radius:18px; background:linear-gradient(#10152a,#090c18); opacity:.62; transition:border-color .14s, box-shadow .14s, opacity .14s, transform .14s; }
+  .acard:hover { opacity:.9; transform:translateY(-2px); }
+  .acard.on { opacity:1; border-color:#ff3d8b; box-shadow:0 0 0 1px rgba(255,61,139,.35), 0 0 26px rgba(255,61,139,.28); }
+  .acard .aimg { width:100%; display:flex; justify-content:center; background:radial-gradient(ellipse at 50% 40%, #1a2038 0%, #090c18 75%); border-radius:12px; overflow:hidden; } .acard img { height:clamp(170px,34vh,300px); width:auto; max-width:100%; object-fit:contain; filter:grayscale(.85) brightness(.7); transition:filter .14s; } .acard.on img { filter:none; }
+  .acard b { font:700 20px var(--txt); color:#ff3d8b; } .acard .apow { font:500 13.500px/1.35 var(--txt); color:#c9d0e4; text-align:center; min-height:36px; } .acard .apow i { display:inline-block; vertical-align:-2px; margin-right:5px; color:#18e8ff; } .acard .apow i svg { width:14px; height:14px; } .acard .apow.none { color:#6e7694; }
+  .acard.shake { animation:chipShake .3s; }
+  .panel .pBody { max-width:860px; width:100%; margin:0 auto; } .panel h3 { margin:24px 0 10px; font:400 26px var(--ui); letter-spacing:.1em; text-transform:uppercase; color:var(--acid); }
+  .panel p, .panel li { font:500 15px/1.6 var(--txt); color:#c9d0e4; } .panel ul { margin:0; padding-left:20px; } .panel li { margin:5px 0; } .panel b { color:#fff; }
+  .panel .kk { display:inline-block; min-width:26px; text-align:center; padding:1px 7px; margin-right:6px; border:2px solid #3a4260; border-radius:6px; font:700 13px var(--txt); color:#fff; background:#141a2c; }
+  .panel .optrow { justify-content:flex-start; margin-top:6px; } .panel .ol { display:none; }
+  @media (max-width:640px) { #menuL { width:calc(100vw - 36px); } #logo { max-height:20vh; } .topb .lbl { display:none; } .topb { padding:0 8px; } .ms { display:none; } }
+  h1 { margin:0; font-size:clamp(40px,8vw,92px); line-height:.95; letter-spacing:.02em; text-transform:uppercase;
+       color:#fff; }
+  h1 em { font-style:normal; color:var(--acid); }
+  .sub { margin:14px 0 26px; font:600 15px/1.4 var(--txt); color:#b8c0d4; letter-spacing:.04em; }
+  .optrow { display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:14px; max-width:900px; }
+  .ol { color:#8b93ad; font:700 12px var(--txt); letter-spacing:2px; min-width:92px; text-align:right; }
+  .chip { all:unset; cursor:pointer; display:flex; align-items:center; gap:7px; padding:4px 12px 4px 5px; border:2px solid #2b3350; background:rgba(15,20,36,.82); color:#6e7694; font:700 13px var(--txt); letter-spacing:1px; border-radius:22px; transition:border-color .12s, color .12s; }
+  .chip img { width:30px; height:30px; border-radius:50%; object-fit:cover; background:#222; filter:grayscale(1) brightness(.6); }
+  .chip.on { border-color:#b6f23a; color:#fff; } .chip.on img { filter:none; }
+  .chip.shake { animation:chipShake .3s; } @keyframes chipShake { 25% { transform:translateX(-4px); } 75% { transform:translateX(4px); } }
+  .abtn { all:unset; cursor:pointer; padding:8px 16px; border:2px solid #2b3350; background:rgba(15,20,36,.82); color:#6e7694; font:700 13px var(--txt); letter-spacing:2px; border-radius:6px; }
+  .abtn.on { border-color:#fff; color:#fff; background:rgba(255,255,255,.14); } .abtn.mute { color:#ff7aa8; }
+  #pauseKeys { display:flex; flex-wrap:wrap; justify-content:center; gap:6px 10px; max-width:560px; margin:0 0 14px; font:600 13px var(--txt); color:#c9d0e4; }
+  #pauseKeys span { padding:4px 9px; border:1px solid rgba(255,255,255,.22); border-radius:8px; background:rgba(255,255,255,.05); white-space:nowrap; }
+  #pauseKeys b { color:#fff; letter-spacing:.04em; margin-right:4px; }
+  #pause .optrow { margin:8px 0 14px; } #pause .ol { display:none; }
+  .keys { margin-top:26px; font:500 13px/1.7 var(--txt); color:#8d96b0; }
+  .keys b { color:#fff; font-weight:700; }
+
+  #hud { position:fixed; inset:0; pointer-events:none; }
+  #dark { position:absolute; inset:0; background:radial-gradient(ellipse at center, rgba(0,0,12,0) 50%, rgba(0,0,12,.6) 100%); }
+  #vig { position:absolute; inset:0; opacity:0; background:radial-gradient(ellipse at center, rgba(0,0,0,0) 45%, rgba(190,0,40,.75) 100%); }
+  #cross { position:absolute; left:50%; top:50%; width:6px; height:6px; margin:-3px 0 0 -3px; border-radius:50%; background:rgba(255,255,255,.7); box-shadow:0 0 0 1px rgba(0,0,0,.5); }
+  #hpwrap { position:absolute; left:20px; bottom:20px; width:240px; height:16px; background:rgba(0,0,0,.55); border:2px solid #000; border-radius:9px; overflow:hidden; }
+  #hp { height:100%; width:100%; background:linear-gradient(90deg,var(--pink),var(--acid)); transition:width .1s; }
+  #time { display:none; position:absolute; top:16px; left:50%; transform:translateX(-50%); font-size:34px; letter-spacing:.08em; -webkit-text-stroke:2px #000; text-shadow:0 3px 0 rgba(0,0,0,.6); }
+  #pages { position:absolute; top:14px; left:20px; font-size:26px; line-height:28px; letter-spacing:.14em; color:#ece6d2; opacity:.9; text-shadow:0 2px 0 rgba(0,0,0,.6); }
+  #goal { position:absolute; top:40%; left:0; right:0; padding:0 16px; text-align:center; font:400 clamp(22px,5vh,42px)/1.1 var(--ui); letter-spacing:.05em; color:#fff; text-shadow:-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 2px 5px rgba(0,0,0,.8); opacity:0; transition:opacity .4s; pointer-events:none; }
+  #goal.on { opacity:1; }
+  #run { position:absolute; top:22%; left:50%; transform:translateX(-50%); font-size:54px; letter-spacing:.1em; color:var(--pink); -webkit-text-stroke:2px #000; opacity:0; transition:opacity .2s; animation:pulse .5s infinite alternate; }
+  @keyframes pulse { from { transform:translateX(-50%) scale(1); } to { transform:translateX(-50%) scale(1.12); } }
+  #hint { position:absolute; bottom:56px; left:50%; transform:translateX(-50%); font:500 16px var(--txt); letter-spacing:.02em; color:#dfe6ff; background:rgba(0,0,0,.55);
+          padding:8px 14px; border-radius:20px; transition:opacity 1.2s; white-space:nowrap; }
+  #hint.fade { opacity:0; }
+  #touch { position:absolute; inset:0; z-index:5; pointer-events:none; touch-action:none; }
+  #touchZone { position:absolute; inset:0; pointer-events:auto; touch-action:none; }
+  /* phone controls: joystick bottom left; column bottom right = E (lit only when something is in reach), speed, stealth, jump */
+  #joyBase { --j:clamp(104px,31vh,132px); position:absolute; left:max(6vw,28px); bottom:max(11vh,26px); width:var(--j); height:var(--j); border-radius:50%; background:rgba(12,15,24,.55); border:2px solid rgba(255,255,255,.22); pointer-events:none; opacity:.8; }
+  #joyBase.on { opacity:1; border-color:rgba(255,255,255,.5); }
+  #joyKnob { position:absolute; left:50%; top:50%; width:36%; height:36%; margin:-18% 0 0 -18%; border-radius:50%; background:#d9d9d9; }
+  .tbtn { width:48px; height:48px; box-sizing:border-box; border-radius:50%; background:rgba(12,15,24,.6); border:2px solid rgba(255,255,255,.35); color:#fff; font:700 20px var(--txt); display:flex; align-items:center; justify-content:center; pointer-events:auto; user-select:none; -webkit-user-select:none; touch-action:none; }
+  .tbtn svg { pointer-events:none; }
+  .tbtn.down { background:rgba(255,255,255,.32); }
+  .tbtn.off { opacity:.4; }
+  #tcol { position:absolute; right:max(3vw,18px); bottom:max(6vh,16px); display:flex; flex-direction:column; align-items:center; gap:8px; }
+  #btnJump { width:64px; height:64px; margin-top:4px; }
+  #btnSpeed { color:#5ADFFF; border-color:rgba(90,223,255,.7); } #btnPotion { color:#E84BD8; border-color:rgba(232,75,216,.7); }
+  #btnUse { opacity:.35; } #btnUse.ready { opacity:1; background:#18e8ff; border-color:#18e8ff; color:#04141a; }
+  #btnFlash { position:absolute; right:130px; top:6px; width:44px; height:44px; } #btnPause, #btnMap { position:absolute; left:14px; top:6px; width:44px; height:44px; } #btnMap { left:66px; }
+  @media (max-height:350px) { .tbtn { width:42px; height:42px; } #btnJump { width:54px; height:54px; margin-top:0; } #tcol { gap:6px; bottom:12px; } }
+  body.touch #pages { left:122px; } body.touch #hpwrap, body.touch #pauseKeys, body.touch .noTouch, body:not(.touch) .onlyTouch { display:none; }
+  #rotate { position:fixed; inset:0; z-index:60; background:#07090f; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center; } #rotate b { font:400 38px var(--ui); letter-spacing:.06em; } #rotate p { margin:0; font:500 15px var(--txt); color:#c9d0e4; }
+  /* phone held upright (or its rotation is locked): the whole game is drawn sideways, so it is always landscape */
+  html.rot body { position:fixed; left:0; top:0; width:var(--rw); height:var(--rh); transform-origin:0 0; transform:translateX(var(--rh)) rotate(90deg); }
+  html.rot #joyBase { --j:clamp(104px,calc(var(--rh)*.31),132px); left:max(calc(var(--rw)*.06),28px); bottom:max(calc(var(--rh)*.11),26px); } html.rot #tcol { right:max(calc(var(--rw)*.03),18px); bottom:max(calc(var(--rh)*.06),16px); }
+  html.rot #mapBox canvas { max-width:calc(var(--rw)*.94) !important; max-height:calc(var(--rh)*.86) !important; }
+  html.rot #note img { max-height:calc(var(--rh)*.84) !important; max-width:calc(var(--rw)*.9) !important; }
+  @media (max-width:350px) { html.rot .tbtn { width:42px; height:42px; } html.rot #btnJump { width:54px; height:54px; margin-top:0; } html.rot #tcol { gap:6px; bottom:12px; } }
+  #rotate svg { animation:turn 2.4s ease-in-out infinite; } @keyframes turn { 0%,25% { transform:rotate(0); } 60%,100% { transform:rotate(-90deg); } }
+  body.touch #hint { bottom:auto; top:46px; font-size:12px; }
+  body.touch #prompt { top:40%; }
+  #prompt { position:absolute; top:58%; left:50%; transform:translateX(-50%); font:700 15px var(--txt); color:#fff; background:rgba(0,0,0,.6); padding:7px 14px; border-radius:8px; letter-spacing:.04em; pointer-events:none; }
+  /* battery + power-ups, top right (Figma): flat outline battery with four bars, Lucide shield / zap with n/3 */
+  #battery { --bc:#4BFF3E; --bd:rgba(75,255,62,.34); position:fixed; right:17px; top:12px; box-sizing:border-box; width:73px; height:32px; display:flex; align-items:center; gap:3.6px; padding:0 4.2px; border:1px solid #D9D9D9; border-radius:4.5px; background:rgba(0,0,0,.3); }
+  #battery::after { content:''; position:absolute; right:-3.5px; top:50%; transform:translateY(-50%); width:3px; height:13px; background:#D9D9D9; border-radius:0 3px 3px 0; }
+  #battery .cell { flex:1; height:23px; background:var(--bd); position:relative; border-radius:1.5px; overflow:hidden; }
+  #battery .cell i { position:absolute; left:0; top:0; bottom:0; width:100%; background:var(--bc); }
+  #spare { position:fixed; right:102px; top:21px; font:700 13px/1 var(--txt); color:#cfd6df; text-shadow:0 1px 3px #000; letter-spacing:1px; }
+  #potion, #speedv { position:fixed; right:17px; display:flex; align-items:center; gap:10px; font:700 24px/1 var(--txt); color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.6); }
+  #speedv { top:49px; } #potion { top:80px; }   /* speed on top, stealth under it (the future "watch ad" button goes right below the stealth row) */
+  #potion .pi, #speedv .pi { display:flex; } #potion .pi svg, #speedv .pi svg { stroke-width:2.2; } #potion .pi svg path, #speedv .pi svg path { fill:currentColor; fill-opacity:.4; }
+  #potion .pi { color:#E84BD8; } #speedv .pi { color:#5ADFFF; }
+  #stealth { position:fixed; left:50%; top:46px; transform:translateX(-50%); width:min(300px,70vw); text-align:center; font:800 13px/1 var(--txt); letter-spacing:2px; color:#ff9cf5; text-shadow:0 0 8px #ff2bd6,0 1px 3px #000; pointer-events:none; }
+  #stealth .bar { margin-top:5px; height:8px; border:2px solid #ff5df0; border-radius:5px; background:rgba(0,0,0,.5); box-shadow:0 0 10px #ff2bd6; overflow:hidden; }
+  #stealth .bar i { display:block; height:100%; width:100%; background:linear-gradient(90deg,#c21fff,#ff2bd6); }
+  #speedbar { position:fixed; left:50%; top:84px; transform:translateX(-50%); width:min(260px,60vw); text-align:center; font:800 12px/1 var(--txt); letter-spacing:2px; color:#9cf6ff; text-shadow:0 0 8px #18e8ff,0 1px 3px #000; pointer-events:none; }
+  #speedbar .bar { margin-top:5px; height:7px; border:2px solid #6cf3ff; border-radius:5px; background:rgba(0,0,0,.5); box-shadow:0 0 10px #18e8ff; overflow:hidden; }
+  #speedbar .bar i { display:block; height:100%; width:100%; background:linear-gradient(90deg,#0aa8e8,#18e8ff); }
+  #stealthTint { position:fixed; inset:0; pointer-events:none; opacity:0; transition:opacity .35s; background:radial-gradient(ellipse at center, rgba(255,43,214,0) 45%, rgba(255,43,214,.17) 100%); mix-blend-mode:screen; }
+  #spare.full { color:#ffd24a; }
+  #battery.low { --bc:#F22451; --bd:rgba(242,36,81,.4); }
+  #battery.low { animation:bpulse 0.9s infinite; }
+  @keyframes bpulse { 50% { border-color:#ff4a3d; } }
+  #dbg { position:fixed; right:10px; top:66px; font:12px ui-monospace, monospace; color:#9f9; background:rgba(0,0,0,.5); padding:3px 7px; }
+
+
+  #achToast { position:fixed; top:64px; left:50%; transform:translate(-50%,-30px); opacity:0; pointer-events:none; z-index:30; display:flex; gap:12px; align-items:center;
+    padding:10px 18px 10px 12px; background:rgba(8,11,20,.92); border:2px solid #18e8ff; border-radius:12px; box-shadow:0 0 24px rgba(24,232,255,.35);
+    transition:opacity .35s, transform .35s; max-width:min(92vw,460px); font-family:var(--ui); }
+  #achToast.show { opacity:1; transform:translate(-50%,0); }
+  #achToast .at, .ach .at { display:flex; flex-direction:column; gap:2px; text-align:left; }
+  #achToast .ai { color:#18e8ff; background:#0b2a33; }
+  #achToast i { font:700 11px var(--txt); letter-spacing:.18em; color:#18e8ff; font-style:normal; }
+  #achToast b { font:800 23px var(--ui); color:#fff; } #achToast u { text-decoration:none; font:500 12px var(--txt); color:#b8c0d4; }
+  .ai { flex:none; width:44px; height:44px; display:flex; align-items:center; justify-content:center; border-radius:10px; background:#161c32; color:var(--acid); }
+  #achPanel { z-index:40; background:#05070c; justify-content:flex-start; align-items:stretch; overflow-y:auto; padding:18px max(16px,4vw) 40px; text-align:left; font-family:var(--ui); }
+  .achHead { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:6px; position:sticky; top:0; z-index:5; background:#05070c; padding:6px 0; }
+  #achPanel { padding-top:0; } #achPanel .achHead { margin:0 calc(-1 * max(16px,4vw)) 10px; padding:18px max(16px,4vw) 14px; }   /* solid bar from the top edge, full width, nothing shows above it when scrolling */
+  .achHead h2 { margin:0; font:800 33px var(--ui); letter-spacing:.06em; } .achHead h2 span { color:var(--acid); margin-left:8px; }
+  .achBody { max-width:1100px; width:100%; margin:0 auto; } .achBody h3 { margin:22px 0 10px; font:800 19px var(--ui); letter-spacing:.14em; text-transform:uppercase; color:var(--acid); }
+  .achBody h3 small { color:#6f7893; font-weight:600; letter-spacing:.04em; text-transform:none; margin-left:8px; }
+  .achGrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:10px; }
+  .ach { display:flex; gap:12px; align-items:center; padding:10px 12px; border:2px solid #232b46; border-radius:12px; background:rgba(15,20,36,.8); opacity:.5; }
+  .ach.on { opacity:1; border-color:#3b4a1e; background:rgba(26,34,14,.7); } .ach .ai { color:#6f7893; } .ach.on .ai { color:var(--acid); background:#202a10; }
+  .ach b { font:700 19px var(--ui); color:#fff; } .ach u { text-decoration:none; font:500 12px/1.35 var(--txt); color:#aab3d0; } .ach em { font:700 12px var(--txt); color:var(--acid); font-style:normal; }
+
+  #pause, #dead { background:rgba(5,7,12,.72); cursor:pointer; }
+  #pause, #dead, #win { backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px); overflow:auto; justify-content:safe center; }   /* blurred city behind the overlays */
+  #pause:before, #dead:before, #win:before { content:attr(data-kick); font:700 11px monospace; letter-spacing:.22em; color:#c9d0e4; margin-bottom:6px; }   /* small header line */
+  #dead:before { color:#fff; }
+  #win { background:linear-gradient(180deg, rgba(24,232,255,.15) 0%, rgba(24,232,255,0) 100%), rgba(5,7,12,.72); }
+  #win:before { color:#fff; }
+  #win h2 { animation:glitch 7s infinite; text-shadow:0 0 14px rgba(255,255,255,.55), 0 0 32px rgba(255,255,255,.35), 0 0 64px rgba(255,255,255,.22); }
+  #win h2 { margin:0 0 8px; font-size:56px; letter-spacing:.05em; color:#fff; }
+  #win p { margin:0 0 22px; font:600 16px var(--txt); color:#c9d0e4; }
+  #pause h2, #dead h2 { margin:0 0 8px; font-size:56px; letter-spacing:.05em; color:#fff; }
+  #dead h2 { animation:glitch 7s infinite; }   /* same glitch as the logo */
+  #pause .btn, #dead .btn, #win .btn { font:700 18px var(--txt); letter-spacing:.06em; }
+  #dead #retry { background:#18e8ff; color:#04141a; }
+  #win #winAgain { background:#d6206f; color:#fff; }
+  #dead p, #pause p { margin:0 0 22px; font:600 16px var(--txt); color:#c9d0e4; }
+  .btn { all:unset; cursor:pointer; font-size:22px; letter-spacing:.08em; padding:12px 26px; border-radius:12px; background:var(--acid); color:#0a0d14; margin:5px; }
+  .btn.alt { background:#1d2540; color:#fff; border:2px solid #2b3350; }
+  .btn:hover { filter:brightness(1.1); }
+  #panSet h3 { color:#fff; }
+  #achPanel .achHead h2 span { color:#ff3d8b; } #achPanel h3 { color:#18e8ff; }
+  #achPanel .btn, .panel .achHead .btn { font:500 16px var(--txt); letter-spacing:.04em; }
+  .ach b { font-family:var(--txt); } .ach.on { border-color:#18e8ff; background:rgba(8,30,38,.7); } .ach.on .ai { color:#18e8ff; background:#0b2a33; } .ach em { color:#18e8ff; }
+  .panel .achHead h2, #achPanel .achHead h2 { font:400 clamp(32px,6.4vh,56px)/1 var(--ui); letter-spacing:.05em; color:#fff; } .panel .achHead h2 em { color:#fff; }
+  #achPanel .achHead h2 span { color:#ff3d8b; }
+  .ddWrap { position:relative; display:inline-block; } .ddBtn { display:flex; align-items:center; gap:10px; } .ddBtn svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+  .ddMenu { position:absolute; left:0; top:calc(100% + 6px); z-index:10; display:flex; flex-direction:column; gap:0; padding:0; min-width:100%; background:#0a0c14; border:2px solid #2b3350; border-radius:.75em; overflow:hidden; }
+  .ddMenu .abtn { text-align:left; white-space:nowrap; border:0; border-radius:0; background:transparent; } .ddMenu .abtn + .abtn { border-top:1px solid #2b3350; } .ddMenu .abtn.on { background:rgba(255,255,255,.1); }
+  /* caught: the frozen scene behind the red overlay glitches (RGB split, jitter, colour flicker) */
+  body:has(#dead:not(.hidden)) #game canvas { animation:sceneGlitch 1.5s infinite; }
+  @keyframes sceneGlitch { 0%,38%,100% { transform:none; filter:none; }
+    40% { transform:translate(-14px,3px) skewX(-2deg); filter:drop-shadow(10px 0 0 rgba(255,61,139,.85)) drop-shadow(-10px 0 0 rgba(24,232,255,.85)) contrast(1.3); }
+    43% { transform:translate(12px,-4px) scaleY(1.02); filter:drop-shadow(-12px 0 0 rgba(255,61,139,.85)) drop-shadow(12px 0 0 rgba(24,232,255,.85)) hue-rotate(40deg); }
+    46% { transform:translate(-6px,0) skewX(3deg); filter:invert(.12) drop-shadow(6px 0 0 rgba(255,61,139,.8)) drop-shadow(-6px 0 0 rgba(24,232,255,.8)); }
+    49% { transform:none; filter:none; } 70% { transform:translate(8px,-2px); filter:drop-shadow(-7px 0 0 rgba(255,61,139,.8)) drop-shadow(7px 0 0 rgba(24,232,255,.8)) brightness(1.3); } 73% { transform:none; filter:none; } }
+  /* one roundness for every button, proportional to its size (em), never a full pill */
+  .btn, .mini, .topb, .abtn, .rndBtn, .panel .achHead .btn, #achPanel .btn { border-radius:.75em; }
+  /* every Close button: same icon, size and font */
+  .achHead .btn, #achPanel .achHead .btn { display:flex; align-items:center; gap:9px; font:500 16px var(--txt); letter-spacing:.02em; padding:11px 22px; margin:0; background:rgba(14,18,32,.7); color:#fff; border:2px solid rgba(255,255,255,.22); border-radius:.75em; }
+  .achHead .btn svg { width:18px; height:18px; flex:none; }
+  #panHow h3 { color:#18e8ff; }
+  .acard { min-width:0; padding:8px 8px 12px; } .acard img { height:clamp(110px,26vh,300px); }
+  .acard b { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:clamp(14px,1.6vw,20px); }
+  .acard .apow { max-width:100%; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; font-size:clamp(11px,1.1vw,13.5px); min-height:0; }
+  /* top bar: menu buttons and panel Close buttons share one vertical centre and right edge, so nothing jumps when a panel opens */
+  #menuTR { top:18px; right:max(16px,4vw); height:58px; }
+  .topb { height:45px; box-sizing:border-box; }
+  .panel .achHead, #achPanel .achHead { align-items:center; box-sizing:content-box; min-height:58px; }
+  .panel .achHead { padding:0; }
+  #achPanel .achHead { padding:18px max(16px,4vw) 14px; }
+  .panel { padding-top:18px; }
+  .achBody h3 small { font-family:var(--txt); font-weight:500; }
+  /* every section heading (Achievements categories, How to play, Settings): one font and size */
+  .achBody h3, .panel h3 { font:400 26px var(--ui); letter-spacing:.1em; text-transform:uppercase; }
+  #panSet h3 { color:#fff; }
+  /* escaped: gentler glitch of the scene behind */
+  body:has(#win:not(.hidden)) #game canvas { animation:sceneGlitchSoft 2.4s infinite; }
+  @keyframes sceneGlitchSoft { 0%,44%,100% { transform:none; filter:none; }
+    46% { transform:translate(-6px,1px); filter:drop-shadow(5px 0 0 rgba(255,61,139,.7)) drop-shadow(-5px 0 0 rgba(24,232,255,.7)); }
+    49% { transform:translate(5px,-1px); filter:drop-shadow(-5px 0 0 rgba(255,61,139,.7)) drop-shadow(5px 0 0 rgba(24,232,255,.7)); } 52% { transform:none; filter:none; } }
+  /* small iframes (CrazyGames tests 800x450, 821x462, 907x510): the whole menu must fit without scrolling */
+  @media (max-height:530px) {
+    #logo { max-height:26vh; }
+    .mode { padding:4px 6px 5px; } .mode .tx { gap:1px; } .mt { font-size:clamp(24px,5.2vh,32px); }
+    #menuBox { gap:6px; margin-bottom:6vh; }   /* the modes block sits a little higher on small screens */
+  }
+  #menuTR { z-index:2; }   /* above the left menu column, which covers the whole width on phones and swallowed the taps */
+  @media (max-width:640px) {   /* upright phone */
+    #menuL { left:20px; right:20px; width:auto; bottom:22px; } #menuTR { right:20px; }
+    #menuBox { align-self:stretch; padding:0; } #modes { width:100%; }
+    .mode::before, .mode:last-child::after { background:linear-gradient(90deg, rgba(255,255,255,.15) 0%, rgba(255,255,255,.8) 25%, rgba(255,255,255,.8) 75%, rgba(255,255,255,.15) 100%); }
+    #menuBot { gap:10px; } .mini { flex:1 1 0; justify-content:center; padding:0 8px; gap:8px; height:48px; font-size:clamp(10px,3.1vw,13px); letter-spacing:.03em; white-space:nowrap; } .mini svg { width:18px; height:18px; }
+    .panel { padding:26px 20px 40px; } #achPanel { padding:0 20px 40px; } #achPanel .achHead { margin:0 -20px 10px; padding:26px 20px 14px; }
+    .panel .achHead { margin-bottom:12px; }
+    .panel .achHead h2, #achPanel .achHead h2 { font-size:clamp(18px,6.2vw,30px); line-height:1.3; white-space:nowrap; }
+    .achHead .btn, #achPanel .achHead .btn, .panel .achHead .btn { padding:10px 14px; }
+    .anGrid { grid-auto-flow:row; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .acard { padding:10px 12px 16px; justify-content:flex-start; } .acard img { height:clamp(120px,21vh,190px); } .acard b { font-size:19px; }
+    .acard .apow { display:block; font-size:14px; line-height:1.4; }
+  }
+  /* accessibility: visible keyboard focus on every control, calmer motion on request */
+  button:focus-visible, [role=button]:focus-visible { outline:3px solid #fff; outline-offset:3px; }
+  .rndBtn:focus-visible, #dead #retry:focus-visible { outline-color:#18e8ff; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *:before, *:after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+    #game canvas { animation:none !important; filter:none !important; transform:none !important; }
+  }
+
+
+  /* Y8 build: ad button, camera cut-outs and browser bars on phones, older browsers */
+  .y8row { margin:0 !important; } .y8ad { display:inline-flex; align-items:center; gap:10px; border-color:#E84BD8 !important; } .y8ic { display:flex; color:#E84BD8; } .y8ic svg { width:20px; height:20px; }
+  :root { --sl:env(safe-area-inset-left,0px); --sr:env(safe-area-inset-right,0px); --sb:env(safe-area-inset-bottom,0px); --st:env(safe-area-inset-top,0px); }
+  html.rot { --sl:env(safe-area-inset-top,0px); --sr:env(safe-area-inset-bottom,0px); --sb:env(safe-area-inset-left,0px); --st:env(safe-area-inset-right,0px); }
+  @supports (height:100dvh) { html, body { height:100dvh; } html.rot body { height:var(--rh); } }
+  #joyBase { margin:0 0 var(--sb) var(--sl); } #tcol { margin:0 var(--sr) var(--sb) 0; } #btnPause, #btnMap, #pages { margin:var(--st) 0 0 var(--sl); } #btnFlash, #battery, #spare, #potion, #speedv { margin:var(--st) var(--sr) 0 0; } #menuL { margin-left:var(--sl); } #menuTR { margin-right:var(--sr); }
+  @media (max-height:430px), (max-width:430px) and (orientation:portrait) {
+    body.touch #dead h2, body.touch #win h2, body.touch #pause h2 { font-size:38px; margin-bottom:4px; } body.touch #dead p, body.touch #pause p, body.touch #win p { margin-bottom:10px; } body.touch #dead p span { font-size:24px !important; margin-bottom:2px !important; }
+    body.touch #dead .btn, body.touch #pause .btn, body.touch #win .btn { font-size:15px; padding:9px 18px; }
+    body.touch #achToast { left:12px !important; right:auto !important; top:10px !important; transform:scale(.72) !important; transform-origin:0 0; }
+  }
+  @media (max-height:315px), (max-width:315px) and (orientation:portrait) { body.touch .tbtn { width:37px; height:37px; } body.touch #btnJump { width:52px; height:52px; } body.touch #tcol { gap:5px; bottom:10px; } body.touch #btnFlash, body.touch #btnPause, body.touch #btnMap { width:42px; height:42px; } }
+  @supports not selector(:has(*)) { .panel, #achPanel { background:#05070c; } }
+</style>
+<script src="https://cdn.y8.com/minimal-sdk/2-0/y8.min.js" async></script>
+<link rel="preload" href="game.js?v=9d4d10f5" as="script">
+</head><body>
+
+
+
+
+<div id="game"></div>
+<div id="achToast"></div>
+<div id="achPanel" class="overlay hidden"></div>
+
+<div id="hud" class="hidden">
+  <div id="dark"></div><div id="vig"></div><div id="cross"></div>
+  <div id="pages">PAGES 0 / 6</div><div id="goal" role="status">Find 6 pages to escape</div><div id="time">00:00</div>
+  
+  
+  <div id="prompt" class="hidden"></div>
+  <div id="fade" style="position:absolute;inset:0;background:#000;opacity:0;transition:opacity .45s;pointer-events:none;z-index:5"></div>
+  <div id="stealthTint"></div><div id="stealth" class="hidden"><div id="stealthT"></div><div class="bar"><i id="stealthFill"></i></div></div>
+  <div id="potion" class="hidden"><span class="pi"></span><span id="potionN">0/3</span></div>
+  <div id="speedv" class="hidden"><span class="pi"></span><span id="spdvN">0/3</span></div>
+  <div id="speedbar" class="hidden"><div id="speedT"></div><div class="bar"><i id="speedFill"></i></div></div>
+  <div id="spare"></div><div id="battery"><div class="cell"><i></i></div><div class="cell"><i></i></div><div class="cell"><i></i></div><div class="cell"><i></i></div></div>
+  <div id="hint">WASD move　 Shift walk　 Space jump　 E interact　 R light　 M map　 Z zoom</div>
+</div>
+<div id="touch" class="hidden">
+  <div id="touchZone"></div>
+  <div id="joyBase"><div id="joyKnob"></div></div>
+  <div id="tcol"><div id="btnUse" class="tbtn">E</div><div id="btnSpeed" class="tbtn" style="display:none"></div><div id="btnPotion" class="tbtn" style="display:none"></div><div id="btnJump" class="tbtn"></div></div>
+  <div id="btnFlash" class="tbtn"></div><div id="btnPause" class="tbtn"></div><div id="btnMap" class="tbtn"></div>
+</div>
+<div id="dbg" class="hidden"></div>
+<div id="rotate" class="hidden"><svg viewBox="0 0 24 24" width="84" height="84" fill="none" stroke="#18e8ff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.500" width="10" height="19" rx="2"/><path d="M11 18.500h2"/></svg><b>TURN YOUR PHONE</b><p>The game is played sideways. Tap to continue.</p></div>
+
+<div id="loading" class="overlay">LOADING THE CITY…</div>
+
+<div id="menu" class="overlay hidden">
+  <div id="menuTR">
+    <button id="achBtn" class="topb"></button><span class="sep"></span><button id="setBtn" class="topb"></button>
+  </div>
+  <div id="menuL">
+    <img id="logo" alt="Escape Unthings">
+    <div id="menuBox"><div id="modes"></div>
+    <div id="menuBot"><button id="howBtn" class="mini"></button><button id="manBtn" class="mini"></button></div></div>
+  </div>
+</div>
+
+<div id="panHow" class="panel hidden"></div>
+<div id="panSet" class="panel hidden"></div>
+<div id="panMan" class="panel hidden"></div>
+
+<div id="pause" class="overlay hidden" data-kick="ESCAPE UNTHINGS" role="dialog" aria-modal="true" aria-label="Paused"><h2>PAUSED</h2><p><span class="noTouch">Click or press P to resume</span><span class="onlyTouch">Tap to resume</span></p><div id="pauseKeys" aria-label="Controls"><span><b>W A S D</b> move</span><span><b>SHIFT</b> walk quietly</span><span><b>SPACE</b> jump</span><span><b>MOUSE</b> look</span><span><b>Z</b> zoom</span><span><b>E</b> interact</span><span><b>R</b> flashlight</span><span><b>F</b> stealth</span><span><b>V</b> speed</span><span><b>M</b> map</span><span><b>P / ESC</b> pause</span></div><div class="optrow audio"><span class="audioBtns" style="display:contents"></span></div><button id="pauseMenu" class="btn alt">MAIN MENU</button></div>
+
+<div id="dead" class="overlay hidden" data-kick="RUN ENDED" role="dialog" aria-modal="true" aria-label="Caught">
+  <h2>CAUGHT</h2>
+  <p id="result"></p>
+  <div><button id="retry" class="btn">TRY AGAIN</button><button id="toMenu" class="btn alt">CHANGE MODE</button></div>
+</div>
+
+<div id="win" class="overlay hidden" data-kick="ALL PAGES RECOVERED" role="dialog" aria-modal="true" aria-label="You escaped">
+  <h2>YOU ESCAPED</h2>
+  <p id="winResult"></p>
+  <div><button id="winAgain" class="btn">PLAY AGAIN</button><button id="winMenu" class="btn alt">CHANGE MODE</button></div>
+</div>
+
+<script>
+// Y8 SDK: ads only between runs, or when the player asks for one. The game never waits for the SDK.
+(()=>{
+  const APP="6b2e5ee4e9289acd44b78f48",GAME="310243",GAP=180,FIRST=90;
+  const $=id=>document.getElementById(id),now=()=>performance.now()/1e3;
+  const Y=window.__y8={mute:false,gift:false,noLock:false,ready:false,ad:false,g:null};
+  let sdk=null,last=now()-GAP+FIRST,busy=false,none=0;
+  const apply=()=>{if(!Y.g)return;const away=document.hidden||Y.away;Y.mute=Y.ad||away;if(away||Y.ad)Y.g.pause();if(Y.mute)Y.g.sound(false)};
+  const adOn=()=>{Y.ad=true;last=now();apply()},adOff=()=>{Y.ad=false;last=now();apply();window.focus()};
+  // one ad break; done(shown, rewarded) is called exactly once, also when ads are blocked or missing
+  const ask=(type,name,done)=>{
+    let shown=false,won=false,over=false;
+    const end=()=>{if(over)return;over=true;clearTimeout(t);if(Y.ad)adOff();done(shown,won)};
+    const t=setTimeout(()=>{if(!shown)end()},type==="reward"?4000:2000);
+    try{const r=sdk.showAd({type,name,
+      beforeAd:()=>{shown=true;adOn()},
+      afterAd:()=>{adOff();setTimeout(end,1500)},
+      beforeReward:f=>{if(!over)f()},adViewed:()=>{won=true},adDismissed:()=>{},
+      adBreakDone:()=>end()});if(r&&r.catch)r.catch(()=>end())}catch(e){end()}};
+  Y.between=(go,play)=>{
+    if(busy)return;if(!Y.ready||now()-last<GAP){go();return}
+    busy=true;ask("next","run-ended",shown=>{busy=false;if(shown&&play)Y.g.held(go);else go()})};
+  Y.reward=start=>{
+    if(busy||!Y.ready)return;busy=true;label("LOADING AD...");
+    ask("reward","stealth",(shown,won)=>{busy=false;
+      if(won){Y.gift=true;if(start)Y.g.held(()=>Y.g.restart());label("READY: 15 S INVISIBLE",1);return}
+      if(!shown){none=now()+45;label("NO AD RIGHT NOW",1)}else label()})};
+  let lt=0;const label=(t,fade)=>{clearTimeout(lt);for(const b of document.querySelectorAll(".y8ad"))b.lastChild.textContent=t||"WATCH AD: 15 S INVISIBLE";if(fade)lt=setTimeout(()=>{label();show()},2500)};
+  const show=()=>{const ic=document.querySelector("#potion .pi");for(const s of document.querySelectorAll(".y8ic"))if(!s.firstChild&&ic)s.innerHTML=ic.innerHTML;const on=Y.ready&&!Y.gift&&now()>none;for(const b of document.querySelectorAll(".y8ad"))b.style.display=on?"":"none"};
+  const button=(before,start)=>{const w=document.createElement("div");w.className="optrow y8row";w.innerHTML='<button class="btn alt y8ad" style="display:none"><span class="y8ic"></span><span>WATCH AD: 15 S INVISIBLE</span></button>';
+    before(w);w.addEventListener("click",e=>{e.stopPropagation();if(e.target.closest(".y8ad"))Y.reward(start)})};
+  Y.init=g=>{Y.g=g;button(w=>$("pauseMenu").before(w),false);button(w=>$("dead").append(w),true);
+    for(const id of ["pause","dead"])new MutationObserver(()=>{if(!busy)show()}).observe($(id),{attributes:true,attributeFilter:["class"]})};
+  addEventListener("blur",()=>{Y.away=true;apply()});
+  for(const e of ["focus","pointerdown"])addEventListener(e,()=>{Y.away=false;apply()},true);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)Y.away=false;apply()});
+  addEventListener("y8sdk.ready",()=>{try{sdk=y8.sdk();sdk.init({appId:APP,autoLogin:true},{gameId:GAME,preloadAdBreaks:"on",sound:"on",onReady:()=>{Y.ready=true;show()}})}catch(e){}},{once:true});
+  if(window.y8&&window.y8.emitReadyEvent)window.y8.emitReadyEvent();
+})();
+</script>
+<script>
+(async()=>{                                                   // small loader: images in parallel with a percentage, then the game; sounds load later
+  const L=[["a/59298862c4.jpg",19281],["a/40fe204d41.jpg",11363],["a/15f4494605.webp",72614],["a/ddc82b99ca.webp",65528],["a/79e4562e8b.webp",101374],["a/c25a0fb200.webp",77110],["a/5c56ad21d1.jpg",23636],["a/614108d849.jpg",61042],["a/56e322dca6.jpg",53652],["a/5c731f1d79.jpg",54542],["a/2cb3aba60e.jpg",53299],["a/6f66b81e0f.jpg",56927],["a/1b921319e5.jpg",9479],["a/262c06f5f9.jpg",235365],["a/4355af0132.jpg",225557],["a/8b40c59e07.jpg",206300],["a/32126a7fc7.jpg",221376],["a/deadd70a50.jpg",220384],["a/9b11745d72.webp",344074],["a/3f94030993.jpg",18027],["a/211f3ad542.jpg",16654],["a/a36d199a26.jpg",21394],["a/1d1d6f6f03.jpg",18964],["a/a3b2f67003.jpg",21478],["a/f79c5ecfd5.jpg",28222],["a/325ee0ca56.jpg",27584],["a/dde3668017.jpg",30976],["a/3c4711bcb7.jpg",28577],["a/395506bc33.jpg",30093],["a/c60272d071.jpg",43700],["a/78119dbd0b.jpg",41039],["a/3f041614b5.jpg",41153],["a/0e41bf296f.jpg",39958],["a/4dca6a7f93.jpg",39993],["a/1cb2479541.jpg",34468],["a/6a96368893.jpg",31698],["a/4ad51601c3.jpg",32125],["a/7e244e18ae.jpg",34324],["a/80fd007fe7.jpg",31186],["a/51b8c7d9b4.jpg",1351],["a/63fe9a9473.jpg",1669],["a/4e09f1c2db.jpg",1195],["a/defbb6d0fc.jpg",1187],["a/e6601607f8.jpg",712],["a/81a617cf86.jpg",3172],["a/5d0d35bda0.jpg",2102],["a/27dee26c0f.jpg",6467],["a/9e17d8b3a9.jpg",8476],["a/d8455c922d.jpg",91721],["a/71cfb852b9.jpg",22994],["a/fd00fe8228.jpg",67486],["a/c2d17a1330.jpg",95035],["a/2e15382fcb.jpg",87515],["a/5d384e6107.jpg",11958],["a/6ef47f7f59.jpg",10288],["a/6c25195a69.jpg",2848],["a/18e098a5c0.jpg",87084],["a/cb8a4d90d5.jpg",31164],["a/1f4a159659.jpg",48482],["a/70f5db8265.jpg",9742],["a/c4346106cb.jpg",3100],["a/e2cd062abd.jpg",10140],["a/03c4cd3bdf.jpg",10246],["a/3926a13382.jpg",12152],["a/2df54ad0de.jpg",11783],["a/2d1532930c.jpg",17884],["a/70589ff0ca.jpg",2477],["a/d9eef8a68e.jpg",59515],["a/4e436fa6b9.jpg",46369],["a/4cb312abe3.jpg",50022],["a/a4454497b9.jpg",6202],["a/e7d06ac87c.jpg",8585],["a/d8f4966ff7.jpg",9022],["a/ee098328e9.jpg",8291],["a/fd1ad15d3a.jpg",50854],["a/cd5e00440f.jpg",7095],["a/dcb1e27c91.jpg",6844],["a/91eda08422.jpg",7404],["a/386e18dc21.jpg",7115],["a/5654e80168.jpg",8532],["a/238f4b5ee0.jpg",10194],["a/f3152cdafc.jpg",2128],["a/507a3c17e3.jpg",6030],["a/f2237e52ee.jpg",5374],["a/c499db6a7b.jpg",6551],["a/e2efd685a6.jpg",4332],["a/6d54f5d08b.jpg",4257],["a/07165ad4e5.jpg",2065],["a/d09241cfad.jpg",3417],["a/04a111975d.jpg",14465],["a/f8ac7a8f1c.jpg",13209],["a/b1a5ec48d6.jpg",11826],["a/e26f97a881.jpg",14996],["a/c9c68ceec9.jpg",15103],["a/79d1ca771f.jpg",8766],["a/6a6d958387.jpg",6446],["a/81ebcf5aa0.jpg",89492],["a/5c355ff0f3.jpg",342376],["a/42561c76b6.jpg",188887],["a/53c942468d.jpg",56376],["a/7cb5a21890.jpg",9988],["a/0afd28277f.webp",24590],["a/275fde8f07.jpg",12764],["a/31eb13f759.jpg",14270],["a/f8d7e33c5e.jpg",10149],["a/760bb29fb7.jpg",928],["a/f1c5c0e96c.webp",68440],["a/2cbb778568.webp",83260],["a/c10715a5da.jpg",646],["a/f53600948c.jpg",649],["a/a9cde81819.jpg",646],["a/197b4c0853.jpg",49891],["a/ddabb329b1.jpg",40414],["a/5a0fd9fedf.jpg",44078],["a/fed5fe2da2.jpg",52447],["a/5088eb3654.jpg",19683],["a/a78ea828d6.jpg",19562],["a/7edc29500a.jpg",19516],["a/4a0d475238.jpg",19881],["a/6010109150.jpg",7191],["a/24e7d8b950.jpg",7657],["a/9587b59179.jpg",7811],["a/e3272092c9.jpg",7400],["a/fd4e25966e.jpg",7079],["a/806cb33de6.jpg",7054],["a/e50b497df8.jpg",4960],["a/788425d9d8.jpg",5817],["a/3c903a8f52.jpg",5792],["a/1f03ad5e44.jpg",5968],["a/5a742965b6.jpg",2186],["a/da0e8989bd.jpg",2189],["a/8c277ea07b.jpg",80221],["a/230cec1e07.jpg",93106],["a/2043932e1f.jpg",78216],["a/a1cc069e2d.jpg",19411],["a/075983354d.webp",143748],["a/d954a67f1c.jpg",6128],["a/8efa846161.jpg",6118],["a/0968898494.jpg",6090],["a/c006bc2b26.jpg",1269],["a/64cb4288ad.jpg",14644],["a/5fe69aac5a.jpg",14464],["a/74fc952b4f.jpg",2005],["a/9405903c44.webp",1006],["a/36a8ef74d5.jpg",48990],["a/3cd32ff1f8.jpg",73727],["a/f2d2c059ec.jpg",31662],["a/b1e1b917d0.jpg",51550],["a/ce92fdae0c.jpg",44603],["a/630c610207.jpg",41057],["a/3a6c64bfec.jpg",38294],["a/906e805eab.jpg",13913],["a/e8130e9ee2.jpg",17526],["a/aed0463aef.jpg",21872],["a/6693a9e91e.jpg",17618],["a/1c08691b93.jpg",23510],["a/7dc791f76a.jpg",22413],["a/f9e924b5bf.jpg",95055],["a/0918442080.jpg",91702],["a/e4b925ad7b.jpg",37710],["a/d8f75075a8.jpg",90657],["a/5ee194e3dd.webp",11338],["a/9ca3e23bd4.webp",23084],["a/7b4564d81c.webp",49890],["a/a4d2216af7.webp",51366],["a/3a7b2f3d04.webp",40012],["a/483b2b4316.webp",48040],["a/733a9c447f.webp",29860],["a/dedb5d6e99.webp",52146],["a/2c23511368.jpg",140812],["a/d448c3c082.webp",34400]],el=document.getElementById("loading"),tot=L.reduce((a,x)=>a+x[1],0),U={};let got=0,k=0;
+  if(!(()=>{try{return document.createElement("canvas").getContext("webgl2")}catch(e){}})()){el.textContent="Your browser can't run this game. Please update it or try the latest Chrome.";return}
+  const R=window.CanvasRenderingContext2D&&CanvasRenderingContext2D.prototype;if(R&&!R.roundRect)R.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};
+  const show=()=>{el.textContent="LOADING THE CITY  "+Math.min(99,Math.floor(got/tot*100))+"%"};show();
+  const one=async([p,n])=>{for(let t=0;;t++)try{const r=await fetch(p);if(!r.ok)throw new Error(r.status);U[p]=URL.createObjectURL(await r.blob());got+=n;show();return}catch(e){if(t>=2){U[p]=p;got+=n;return}}};
+  await Promise.all(Array.from({length:12},async()=>{while(k<L.length)await one(L[k++])}));
+  window.__A=p=>U[p]||p;
+  for(const f of ["game.js?v=9d4d10f5"]){const c=document.createElement("script");c.src=f;c.onerror=()=>{el.textContent="Could not load the game. Please refresh the page."};document.body.appendChild(c);await new Promise(r=>{c.onload=r})}
+})();
+</script>
+</body></html>
