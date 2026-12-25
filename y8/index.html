@@ -264,6 +264,7 @@
   #y8L { position:fixed; right:104px; top:77px; display:flex; align-items:center; gap:6px; color:#E84BD8; } #y8L svg { width:28px; height:28px; } #y8L b { font:700 13px/1 var(--txt); color:#fff; border:1px solid rgba(255,255,255,.6); border-radius:4px; padding:3px 6px; background:rgba(0,0,0,.45); }
   body.y8np #y8L { right:17px; top:52px; } #btnAd { position:absolute; right:104px; top:58px; width:44px; height:44px; color:#E84BD8; border-color:#E84BD8; } #btnAd svg { width:24px; height:24px; } body.y8np #btnAd { right:17px; top:52px; }
   body:not(.y8on) #y8L, body.touch #y8L, body:not(.y8on) #btnAd, body:not(.y8on) .y8row, body:not(.y8on) .y8key { display:none !important; }
+  #y8L, #btnAd, #y8go { transition:opacity .3s; } body.y8dim #y8L, body.y8dim #btnAd { opacity:.3; } body.y8wait #y8go { opacity:.4; cursor:default; }
   #y8safe { position:fixed; left:50%; top:122px; transform:translateX(-50%); width:min(260px,60vw); text-align:center; font:800 14px/1 var(--txt); letter-spacing:2px; color:#fff; text-shadow:0 0 8px #18e8ff,0 1px 3px #000; } #y8safe .bar { margin-top:5px; height:7px; border:2px solid #fff; border-radius:5px; background:rgba(0,0,0,.5); overflow:hidden; } #y8safe .bar i { display:block; height:100%; background:#18e8ff; }
   :root { --sl:env(safe-area-inset-left,0px); --sr:env(safe-area-inset-right,0px); --sb:env(safe-area-inset-bottom,0px); --st:env(safe-area-inset-top,0px); }
   html.rot { --sl:env(safe-area-inset-top,0px); --sr:env(safe-area-inset-bottom,0px); --sb:env(safe-area-inset-left,0px); --st:env(safe-area-inset-right,0px); }
@@ -349,28 +350,31 @@
   const APP="6b2e5ee4e9289acd44b78f48",GAME="310243";
   const $=id=>document.getElementById(id);
   const Y=window.__y8={mute:false,gift:false,grace:0,ready:false,ad:false,busy:false,g:null};
-  let sdk=null,lt=0;
+  let sdk=null,lt=0,off=0,last=-1e9;
+  const now=()=>performance.now()/1e3,wait=()=>now()<off;
   const apply=()=>{if(!Y.g)return;const away=document.hidden||Y.away;Y.mute=Y.ad||away;if(Y.mute){Y.g.pause();Y.g.sound(false)}};
   const adOn=()=>{Y.ad=true;apply()},adOff=()=>{Y.ad=false;apply();window.focus()};
   // one ad; done(shown, earned) is called exactly once, also when ads are blocked or missing
   const ask=(name,done)=>{
-    let shown=false,won=false,over=false;
-    const end=()=>{if(over)return;over=true;clearTimeout(t);if(Y.ad)adOff();done(shown,won)};
+    let shown=false,won=false,over=false,why="";
+    const end=()=>{if(over)return;over=true;clearTimeout(t);if(Y.ad)adOff();if(!shown)off=why==="frequencyCapped"?Math.max(now()+20,last+180):now()+20;dim();done(shown,won)};
     const t=setTimeout(()=>{if(!shown)end()},5000);
     try{const r=sdk.showAd({type:"reward",name,
-      beforeAd:()=>{shown=true;adOn()},
+      beforeAd:()=>{shown=true;last=now();adOn()},
       afterAd:()=>{adOff();setTimeout(end,1500)},
       beforeReward:f=>{if(!over)f()},adViewed:()=>{won=true},adDismissed:()=>{},
-      adBreakDone:()=>end()});if(r&&r.catch)r.catch(()=>end())}catch(e){end()}};
+      adBreakDone:i=>{why=i&&i.breakStatus||"";end()}});if(r&&r.catch)r.catch(()=>end())}catch(e){end()}};
   const label=(t,fade)=>{clearTimeout(lt);$("y8go").lastChild.textContent=t||"WATCH AD: KEEP PLAYING";if(fade)lt=setTimeout(label,2500)};
   const title=t=>{$("pause").querySelector("h2").textContent=t||"PAUSED"};
-  Y.revive=()=>{if(Y.busy||!Y.ready)return;Y.busy=true;label("LOADING AD...");
+  Y.revive=()=>{if(Y.busy||!Y.ready||wait())return;Y.busy=true;label("LOADING AD...");
     ask("continue",(shown,won)=>{Y.busy=false;if(won){label();Y.g.revive();Y.grace=3;title("YOU ARE BACK")}else label(shown?"":"NO AD RIGHT NOW",!shown)})};
   Y.shield=()=>{if(Y.busy||!Y.g.playing())return;
-    if(!Y.ready){Y.g.say("No ad available");return}
+    if(!Y.ready||wait()){Y.g.say(Y.ready?"No ad yet - try again soon":"No ad available");return}
     if(Y.g.invisible()){Y.g.say("Already invisible");return}
     Y.busy=true;Y.g.pause();title("LOADING AD...");
     ask("shield",(shown,won)=>{Y.busy=false;if(won)Y.gift=true;title(won?"SHIELD READY":shown?"":"NO AD RIGHT NOW")})};
+  // faded while no ad can be played (none available yet) or the shield is already on
+  const dim=()=>{const c=document.body.classList;c.toggle("y8wait",wait());c.toggle("y8dim",wait()||!!Y.g&&Y.g.invisible())};setInterval(dim,250);
   const show=()=>{document.body.classList.toggle("y8on",Y.ready)};
   Y.init=g=>{Y.g=g;const w=document.createElement("div");w.className="optrow y8row";w.innerHTML='<button id="y8go" class="btn alt y8ad"><span class="y8ic"></span><span>WATCH AD: KEEP PLAYING</span></button>';
     $("dead").append(w);w.addEventListener("click",e=>{e.stopPropagation();if(e.target.closest("#y8go"))Y.revive()});
